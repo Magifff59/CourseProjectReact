@@ -1,16 +1,60 @@
-# React + Vite
+# Довідник ферм і споруд та журнал задач на будівництво (Minecraft)
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Навчальний застосунок на React + Vite: довідник ферм і споруд зі статусом готовності майданчика та (у наступних етапах) журнал задач на будівництво.
 
-Currently, two official plugins are available:
+**Поточний етап:** Лабораторна робота 1.1 — стартова сторінка зі списком споруд із локального масиву даних.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Стек
 
-## React Compiler
+- React 19 (функціональні компоненти, JavaScript/JSX)
+- Vite
+- Стандартний CSS
+- Oxlint
+- Git
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Docker не використовується: проєкт запускається локально через Node.js та npm.
 
-## Expanding the Oxlint configuration
+## Вимоги
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+- Node.js (рекомендовано поточну LTS-версію)
+- npm (постачається разом із Node.js)
+- Git
+
+## Локальний запуск
+
+```bash
+npm install
+npm run dev
+```
+
+Після запуску застосунок доступний за адресою, яку виведе термінал (зазвичай `http://localhost:5173/`).
+
+## Скрипти
+
+| Команда | Призначення |
+|---------|-------------|
+| `npm run dev` | Режим розробки з гарячим оновленням |
+| `npm run build` | Виробнича збірка в каталог `dist/` |
+| `npm run preview` | Локальний перегляд зібраної версії |
+| `npm run lint` | Статичний аналіз коду (Oxlint) |
+
+## Структура проєкту
+
+```text
+├── docs/
+│   └── project-plan.md      # план проєкту
+├── src/
+│   ├── components/          # StructureList, StructureCard
+│   ├── data/                # structures.js — локальний масив споруд
+│   ├── pages/               # HomePage — стартова сторінка
+│   ├── App.jsx
+│   ├── main.jsx
+│   └── index.css
+├── index.html
+├── vite.config.js
+└── package.json
+```
+
+## Документація
+
+- [План проєкту](docs/project-plan.md)
