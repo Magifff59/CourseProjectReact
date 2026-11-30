@@ -265,7 +265,71 @@ body {
 
 .structure-card__footer {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
+}
+
+/* ---------- Л 2.1: розгортання, фільтри, чернетка ---------- */
+
+.structure-card--selected {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 2px var(--color-accent);
+}
+
+.structure-card__actions,
+.task-form__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.5rem 1rem;
+  padding: 1rem;
+  background: var(--color-surface);
+  border: 2px solid var(--color-border);
+  border-radius: 6px;
+}
+
+.filters .form-field {
+  margin-bottom: 0;
+  min-width: 200px;
+}
+
+.draft-layout {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1rem;
+  align-items: start;
+}
+
+.draft-summary {
+  padding: 1rem;
+  background: var(--color-surface);
+  border: 2px solid var(--color-border);
+  border-radius: 6px;
+}
+
+.draft-summary h3 {
+  margin: 0 0 0.75rem;
+  color: var(--color-accent);
+}
+
+.draft-summary__list {
+  margin: 0;
+}
+
+.draft-summary__list dt {
+  font-size: 0.85rem;
+  color: var(--color-muted);
+}
+
+.draft-summary__list dd {
+  margin: 0 0 0.75rem;
+  overflow-wrap: anywhere;
 }

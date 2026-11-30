@@ -1,33 +1,54 @@
+import { useState } from 'react';
 import AppButton from '../ui/AppButton.jsx';
 import StatusBadge from '../ui/StatusBadge.jsx';
 
-// Предметний компонент: картка однієї споруди. Чистий — залежить лише від props.
-// `onSelect` необов’язковий: без нього кнопка «Обрати» вимкнена
-// (реальний вибір з’явиться в Л 2.1).
-function StructureCard({ structure, onSelect }) {
+// Картка споруди. Локальний стан розгортання опису (useState) стосується лише
+// цієї картки, тому не піднімається вгору. Вибір (isSelected/onSelect) —
+// спільний стан, він приходить через props із контексту.
+function StructureCard({ structure, isSelected = false, onSelect }) {
   const { id, name, category, available, description } = structure;
+  const [isExpanded, setIsExpanded] = useState(false);
   const titleId = `structure-${id}-title`;
+  const descriptionId = `structure-${id}-description`;
 
   return (
-    <article className="structure-card" aria-labelledby={titleId}>
+    <article
+      className={isSelected ? 'structure-card structure-card--selected' : 'structure-card'}
+      aria-labelledby={titleId}
+    >
       <header className="structure-card__header">
         <h3 id={titleId} className="structure-card__title">
           {name}
         </h3>
         <span className="structure-card__category">{category}</span>
       </header>
-      <p className="structure-card__description">{description}</p>
+
+      <p id={descriptionId} className="structure-card__description" hidden={!isExpanded}>
+        {description}
+      </p>
+
       <div className="structure-card__footer">
         <StatusBadge tone={available ? 'ready' : 'pending'}>
           {available ? 'Майданчик готовий' : 'Потрібна підготовка'}
         </StatusBadge>
-        <AppButton
-          variant="secondary"
-          disabled={!onSelect}
-          onClick={() => onSelect?.(id)}
-        >
-          Обрати
-        </AppButton>
+        <div className="structure-card__actions">
+          <AppButton
+            variant="secondary"
+            aria-expanded={isExpanded}
+            aria-controls={descriptionId}
+            onClick={() => setIsExpanded((previous) => !previous)}
+          >
+            {isExpanded ? 'Згорнути опис' : 'Показати опис'}
+          </AppButton>
+          <AppButton
+            variant={isSelected ? 'primary' : 'secondary'}
+            aria-pressed={isSelected}
+            disabled={!onSelect}
+            onClick={() => onSelect?.(id)}
+          >
+            Обрати
+          </AppButton>
+        </div>
       </div>
     </article>
   );

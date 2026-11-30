@@ -1,30 +1,43 @@
 import AppButton from '../ui/AppButton.jsx';
 import FormField from '../ui/FormField.jsx';
 
-// Статичний макет форми задачі на будівництво (Л 1.2).
-// Поля лише для перегляду: використано defaultValue + readOnly/disabled,
-// бо стану (useState) і збереження на цьому етапі ще немає.
-// noValidate вимикає браузерні підказки — власну валідацію буде додано в Л 3.1.
-function TaskFormPreview({ structures = [] }) {
+// Керована форма чернетки (Л 2.1): value/checked + onChange.
+// Стан живе на сторінці; форма лише відображає `values` і повідомляє про зміни.
+// Збереження та валідація — Л 3.1, тому submit вимкнено, а onSubmit скасовує перезавантаження.
+function TaskDraftForm({
+  structures = [],
+  selectedId = '',
+  values,
+  onSelectStructure,
+  onChange,
+  onReset,
+}) {
+  const handleChange = (event) => {
+    const { name, type, checked, value } = event.target;
+    onChange(name, type === 'checkbox' ? checked : value);
+  };
+
   return (
     <form
       className="task-form"
       noValidate
-      aria-label="Макет форми задачі на будівництво"
+      aria-label="Чернетка задачі на будівництво"
+      onSubmit={(event) => event.preventDefault()}
     >
       <FormField
         id="task-structure"
         label="Споруда"
         required
-        hint="Споруда з каталогу, для якої створюється задача."
+        hint="Можна обрати тут або кнопкою «Обрати» в каталозі."
       >
         <select
           id="task-structure"
           className="form-control"
-          defaultValue="str-1"
-          disabled
+          value={selectedId ?? ''}
+          onChange={(event) => onSelectStructure(event.target.value)}
           aria-describedby="task-structure-hint"
         >
+          <option value="">— Оберіть споруду —</option>
           {structures.map((structure) => (
             <option key={structure.id} value={structure.id}>
               {structure.name}
@@ -41,10 +54,11 @@ function TaskFormPreview({ structures = [] }) {
       >
         <textarea
           id="task-purpose"
+          name="purpose"
           className="form-control"
           rows={3}
-          readOnly
-          defaultValue="Підготувати майданчик і встановити воронки зі скринею для збору заліза."
+          value={values.purpose}
+          onChange={handleChange}
           aria-describedby="task-purpose-hint"
         />
       </FormField>
@@ -57,12 +71,13 @@ function TaskFormPreview({ structures = [] }) {
       >
         <input
           id="task-duration"
+          name="durationHours"
           className="form-control"
           type="number"
           min={1}
           max={8}
-          readOnly
-          defaultValue={6}
+          value={values.durationHours}
+          onChange={handleChange}
           aria-describedby="task-duration-hint"
         />
       </FormField>
@@ -75,23 +90,29 @@ function TaskFormPreview({ structures = [] }) {
       >
         <input
           id="task-needs-help"
+          name="needsHelp"
           type="checkbox"
-          defaultChecked
-          disabled
+          checked={values.needsHelp}
+          onChange={handleChange}
           aria-describedby="task-needs-help-hint"
         />
       </FormField>
 
       <div className="task-form__actions">
-        <AppButton type="submit" disabled>
-          Зберегти задачу
-        </AppButton>
+        <div className="task-form__buttons">
+          <AppButton type="submit" disabled>
+            Зберегти задачу
+          </AppButton>
+          <AppButton variant="secondary" onClick={onReset}>
+            Скинути чернетку
+          </AppButton>
+        </div>
         <p className="form-field__hint">
-          Це статичний макет: збереження буде реалізовано в наступних роботах.
+          Це жива чернетка: збереження та валідацію буде реалізовано в Л 3.1.
         </p>
       </div>
     </form>
   );
 }
 
-export default TaskFormPreview;
+export default TaskDraftForm;

@@ -1,11 +1,14 @@
 import AppLayout from './components/layout/AppLayout.jsx';
+import { SelectedStructureProvider } from './context/SelectedStructureContext.jsx';
 import HomePage from './pages/HomePage.jsx';
 
 function App() {
   return (
-    <AppLayout>
-      <HomePage />
-    </AppLayout>
+    <SelectedStructureProvider>
+      <AppLayout>
+        <HomePage />
+      </AppLayout>
+    </SelectedStructureProvider>
   );
 }
 

@@ -1,10 +1,11 @@
-# Компонентна архітектура (Л 1.2)
+# Компонентна архітектура (Л 1.2, оновлено в Л 2.1)
 
 ## 1. Принципи
 
-- Лише функціональні компоненти (JavaScript/JSX), без стану, ефектів і роутера на цьому етапі.
-- Компоненти чисті: результат залежить тільки від `props`.
-- Односпрямований потік даних: дані читаються на сторінці (`HomePage`) і передаються вниз через `props`.
+- Лише функціональні компоненти (JavaScript/JSX), без роутера на цьому етапі.
+- Спільні UI-компоненти та більшість предметних компонентів чисті: результат залежить лише від `props`.
+- Стан розміщується якомога ближче до місця використання: розгортання опису — в `StructureCard`, чернетка й фільтри — в `HomePage`, вибір споруди — у контексті.
+- Односпрямований потік даних: дані й обробники передаються вниз через `props`, події піднімаються вгору через колбеки.
 - Композиція через `children`: `AppLayout`, `SiteHeader`, `Section`, `FormField`, `EmptyState`, `StatusBadge`.
 - Три рівні компонентів: спільні UI → каркас → предметні.
 
@@ -12,22 +13,26 @@
 
 ```text
 App
-└── AppLayout
-    ├── SiteHeader
-    │   └── MainNav
-    └── <main>
-        └── HomePage
-            ├── PageHeading
-            ├── Section (#structures)
-            │   └── StructureList
-            │       ├── EmptyState            (коли список порожній)
-            │       └── StructureCard × N
-            │           ├── StatusBadge
-            │           └── AppButton
-            └── Section (#task-form)
-                └── TaskFormPreview
-                    ├── FormField × 4
-                    └── AppButton
+└── SelectedStructureProvider            (контекст вибору споруди)
+    └── AppLayout
+        ├── SiteHeader
+        │   └── MainNav
+        └── <main>
+            └── HomePage                 (стан: фільтри, чернетка; хуки)
+                ├── PageHeading
+                ├── Section (#structures)
+                │   ├── StructureFilters
+                │   │   └── FormField × 2 + AppButton
+                │   └── StructureList
+                │       ├── EmptyState            (коли список порожній)
+                │       └── StructureCard × N     (стан: isExpanded)
+                │           ├── StatusBadge
+                │           └── AppButton × 2     (розгорнути / обрати)
+                └── Section (#task-form)
+                    ├── TaskDraftForm
+                    │   ├── FormField × 4
+                    │   └── AppButton × 2
+                    └── TaskDraftSummary
 ```
 
 ## 3. Структура каталогів
@@ -37,8 +42,10 @@ src/
 ├── components/
 │   ├── ui/            PageHeading, Section, EmptyState, AppButton, FormField, StatusBadge
 │   ├── layout/        AppLayout, SiteHeader, MainNav
-│   ├── structures/    StructureList, StructureCard
-│   └── tasks/         TaskFormPreview
+│   ├── structures/    StructureList, StructureCard, StructureFilters
+│   └── tasks/         TaskDraftForm, TaskDraftSummary
+├── context/           SelectedStructureContext (SelectedStructureProvider)
+├── hooks/             useStructureFilters, useSelectedStructure, useDocumentTitle
 ├── data/              structures.js
 ├── pages/             HomePage
 ├── App.jsx
@@ -50,7 +57,8 @@ src/
 |--------|-------------|-----------------------------|
 | `ui/` | Універсальні будівельні блоки | Ні |
 | `layout/` | Каркас сторінки: шапка, меню, основна зона | Ні |
-| `structures/`, `tasks/` | Відображення споруд і форми задачі | Так |
+| `structures/`, `tasks/` | Відображення споруд, фільтрів, чернетки | Так |
+| `hooks/`, `context/` | Повторно використовувана логіка та спільний стан | Частково |
 
 ## 4. Контракти `props`
 
@@ -71,7 +79,7 @@ src/
 | | `variant` | `'primary'` \| `'secondary'` | ні (`'primary'`) | Вигляд кнопки |
 | | `disabled` | boolean | ні (`false`) | Вимкнений стан |
 | | `onClick` | function | ні | Обробник натискання |
-| | `...rest` | — | ні | Додаткові атрибути (`aria-*`, `title`) |
+| | `...rest` | — | ні | Додаткові атрибути (`aria-expanded`, `aria-pressed`, `aria-controls`, `title`) |
 | `FormField` | `id` | string | так | `id` поля; зв'язує `label` з елементом керування |
 | | `label` | string | так | Підпис поля |
 | | `hint` | string | ні (`''`) | Підказка з `id="<id>-hint"` |
@@ -85,7 +93,7 @@ src/
 
 | Компонент | Проп | Тип | Обов'язковий | Призначення |
 |-----------|------|-----|--------------|-------------|
-| `AppLayout` | `title` | string | ні (`'Minecraft Builder'`) | Назва в шапці |
+| `AppLayout` | `title` | string | ні (`'Minecraft Guidence'`) | Назва в шапці |
 | | `children` | node | так | Вміст основної зони |
 | `SiteHeader` | `title` | string | так | Назва застосунку |
 | | `children` | node | ні | Навігація (слот) |
@@ -95,25 +103,64 @@ src/
 
 | Компонент | Проп | Тип | Обов'язковий | Призначення |
 |-----------|------|-----|--------------|-------------|
-| `StructureList` | `structures` | `Structure[]` | ні (`[]`) | Масив споруд |
+| `StructureList` | `structures` | `Structure[]` | ні (`[]`) | Масив споруд (уже відфільтрований) |
+| | `selectedId` | string \| null | ні (`null`) | `id` обраної споруди |
 | | `onSelect` | `(id) => void` | ні | Передається в картки |
+| | `emptyTitle` | string | ні (`'Споруд поки немає'`) | Текст порожнього стану |
 | `StructureCard` | `structure` | `Structure` | так | `{ id, name, category, available, description }` |
+| | `isSelected` | boolean | ні (`false`) | Картка обрана (`aria-pressed`, виділення) |
 | | `onSelect` | `(id) => void` | ні | Без нього кнопка «Обрати» вимкнена |
-| `TaskFormPreview` | `structures` | `Structure[]` | ні (`[]`) | Варіанти для списку «Споруда» |
+| `StructureFilters` | `categories` | string[] | ні (`[]`) | Варіанти категорій |
+| | `category` | string | так | Поточна категорія (`'all'` — усі) |
+| | `availability` | `'all'` \| `'ready'` \| `'pending'` | так | Поточний фільтр готовності |
+| | `onCategoryChange` | `(value) => void` | так | Зміна категорії |
+| | `onAvailabilityChange` | `(value) => void` | так | Зміна готовності |
+| | `onReset` | function | так | Скидання фільтрів |
+| `TaskDraftForm` | `structures` | `Structure[]` | ні (`[]`) | Варіанти для списку «Споруда» |
+| | `selectedId` | string \| null | ні | Обрана споруда (зі спільного контексту) |
+| | `values` | `{ purpose, durationHours, needsHelp }` | так | Поточна чернетка |
+| | `onSelectStructure` | `(id) => void` | так | Вибір споруди зі списку (`''` — зняти) |
+| | `onChange` | `(name, value) => void` | так | Зміна поля чернетки |
+| | `onReset` | function | так | Скидання чернетки |
+| `TaskDraftSummary` | `structure` | `Structure` \| null | ні (`null`) | Обрана споруда |
+| | `draft` | `{ purpose, durationHours, needsHelp }` | так | Чернетка для відображення |
 
-## 5. Ключові рішення
+## 5. Карта стану (Л 2.1)
+
+| Дані | Вид | Де зберігається | Обґрунтування |
+|------|-----|-----------------|---------------|
+| `isExpanded` | локальний | `StructureCard` (`useState`) | Стосується лише однієї картки |
+| `category`, `availability` | піднятий | `useStructureFilters` у `HomePage` | Потрібні панелі фільтрів і списку |
+| `selectedId` | спільний | `SelectedStructureProvider` (Context) | Потрібен каталогу, формі, підсумку й заголовку вкладки |
+| `draft` | піднятий | `HomePage` (`useState`) | Потрібен формі та підсумку |
+| `filteredStructures`, `categories` | похідний | обчислюється під час рендеру | Не дублюється в `useState`/`useEffect` |
+| `selectedStructure` | похідний | `structures.find(...)` за `selectedId` | Єдине джерело істини — каталог |
+
+## 6. Хуки та контекст
+
+| Елемент | Призначення |
+|---------|-------------|
+| `useStructureFilters(structures)` | Стан фільтрів, похідні `categories` і `filteredStructures`, скидання |
+| `SelectedStructureProvider` | Зберігає `selectedId`, надає `selectStructure` і `clearSelection` |
+| `useSelectedStructure()` | Доступ до контексту; кидає помилку поза провайдером |
+| `useDocumentTitle(title)` | `useEffect` для `document.title` з cleanup, що відновлює попередній заголовок |
+
+## 7. Ключові рішення
 
 - **Поділ на рівні.** Спільні компоненти не знають про Minecraft і придатні для повторного використання; предметні лише компонують їх.
 - **Усунення дублювання.** Бейдж статусу, кнопки, секції та поля форми винесено в окремі компоненти замість повторення розмітки.
 - **`key = structure.id`.** Ключ списку стабільний і не залежить від порядку елементів.
-- **Макет форми.** Поля використовують `defaultValue` та `readOnly` (`disabled` для `select` і чекбокса), оскільки значеннями керує не React-стан, а розмітка; керовані поля з'являться в Л 2.1.
+- **Керована форма.** Поля використовують `value`/`checked` + `onChange`; стан тримає `HomePage`, форма лише відображає `values`. Оновлення чернетки — функціональне, з новим об'єктом (`{ ...previous, [name]: value }`).
+- **Вузький контекст.** У контексті зберігається лише `selectedId`, а не весь стан застосунку.
 - **Навігація без роутера.** `MainNav` веде якорями до секцій сторінки; у Л 2.2 її буде замінено на `NavLink`.
-- **Prop drilling.** Дані передаються на 2 рівні (`HomePage` → `StructureList` → `StructureCard`); для такої глибини додаткові механізми не потрібні.
+- **Prop drilling.** Дані передаються на 2 рівні (`HomePage` → `StructureList` → `StructureCard`); для такої глибини додаткові механізми не потрібні, а контекст використано лише для справді спільного вибору.
 
-## 6. Доступність
+## 8. Доступність
 
 - `FormField` пов'язує `label` з полем через `htmlFor`/`id`, підказка пов'язана через `aria-describedby`.
-- `Section` позначає регіон через `aria-labelledby`; `StructureCard` — через `aria-labelledby` заголовка.
+- Кнопка розгортання має `aria-expanded` і `aria-controls`; кнопка вибору — `aria-pressed`.
+- `Section` позначає регіон через `aria-labelledby`; `StructureCard` і `TaskDraftSummary` — через `aria-labelledby` заголовка.
+- Панель фільтрів має `role="group"` та `aria-label`.
 - `EmptyState` має `role="status"`.
 - Меню обгорнуто в `<nav aria-label="Основна навігація">`.
 - Форма має `noValidate` — власну валідацію буде додано в Л 3.1.
