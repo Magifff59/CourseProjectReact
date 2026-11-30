@@ -2,7 +2,7 @@ import MainNav from './MainNav.jsx';
 import SiteHeader from './SiteHeader.jsx';
 
 // Каркас застосунку: шапка + основна зона. Вміст сторінки приходить через `children`.
-function AppLayout({ title = 'Minecraft Builder', children }) {
+function AppLayout({ title = 'Minecraft Guidence', children }) {
   return (
     <div className="app-layout">
       <SiteHeader title={title}>
