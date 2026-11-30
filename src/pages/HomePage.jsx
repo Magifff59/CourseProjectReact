@@ -1,25 +1,26 @@
-import StructureList from '../components/StructureList.jsx';
+import PageHeading from '../components/ui/PageHeading.jsx';
+import Section from '../components/ui/Section.jsx';
+import StructureList from '../components/structures/StructureList.jsx';
+import TaskFormPreview from '../components/tasks/TaskFormPreview.jsx';
 import { structures } from '../data/structures.js';
 
-// Стартова сторінка: заголовок, вступ і список споруд із локального масиву.
+// Стартова сторінка: складається з готових компонентів, власної розмітки майже немає.
 function HomePage() {
   return (
-    <main className="page">
-      <header className="page__header">
-        <h1>Довідник ферм і споруд Minecraft</h1>
-        <p className="page__lead">
-          Журнал задач на будівництво: каталог ферм і споруд зі статусом
-          готовності майданчика та описом того, що потрібно для побудови.
-        </p>
-      </header>
+    <>
+      <PageHeading
+        title="Довідник ферм і споруд Minecraft"
+        lead="Журнал задач на будівництво: каталог ферм і споруд зі статусом готовності майданчика та описом того, що потрібно для побудови."
+      />
 
-      <section aria-labelledby="structures-heading">
-        <h2 id="structures-heading">
-          Каталог споруд <span className="page__count">({structures.length})</span>
-        </h2>
+      <Section id="structures" title="Каталог споруд" count={structures.length}>
         <StructureList structures={structures} />
-      </section>
-    </main>
+      </Section>
+
+      <Section id="task-form" title="Нова задача на будівництво (макет)">
+        <TaskFormPreview structures={structures} />
+      </Section>
+    </>
   );
 }
 

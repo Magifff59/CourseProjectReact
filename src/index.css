@@ -20,6 +20,49 @@ body {
   margin: 0;
 }
 
+/* ---------- Каркас ---------- */
+
+.site-header {
+  background: var(--color-surface);
+  border-bottom: 2px solid var(--color-border);
+}
+
+.site-header__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 0.75rem 1rem;
+}
+
+.site-header__brand {
+  margin: 0;
+  font-weight: 700;
+  color: var(--color-accent);
+}
+
+.main-nav__list {
+  display: flex;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.main-nav__link {
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.main-nav__link:hover,
+.main-nav__link:focus-visible {
+  color: var(--color-accent);
+  text-decoration: underline;
+}
+
 .page {
   max-width: 960px;
   margin: 0 auto;
@@ -40,6 +83,137 @@ body {
   color: var(--color-muted);
   font-weight: 400;
 }
+
+.section {
+  margin-top: 2rem;
+  scroll-margin-top: 1rem;
+}
+
+/* ---------- Спільні UI-компоненти ---------- */
+
+.empty-state {
+  padding: 1.5rem;
+  color: var(--color-muted);
+  text-align: center;
+  border: 2px dashed var(--color-border);
+  border-radius: 6px;
+}
+
+.empty-state__title {
+  margin: 0;
+  font-weight: 600;
+}
+
+.app-button {
+  padding: 0.4rem 0.9rem;
+  font: inherit;
+  font-weight: 600;
+  color: #11200a;
+  background: var(--color-accent);
+  border: 2px solid var(--color-accent);
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.app-button--secondary {
+  color: var(--color-text);
+  background: transparent;
+  border-color: var(--color-border);
+}
+
+.app-button:focus-visible {
+  outline: 3px solid var(--color-warn);
+  outline-offset: 2px;
+}
+
+.app-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.status-badge {
+  align-self: flex-start;
+  padding: 0.15rem 0.6rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  border-radius: 4px;
+}
+
+.status-badge--ready {
+  color: #11200a;
+  background: var(--color-accent);
+}
+
+.status-badge--pending {
+  color: #2a1c05;
+  background: var(--color-warn);
+}
+
+.status-badge--neutral {
+  color: var(--color-text);
+  background: var(--color-border);
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin-bottom: 1rem;
+}
+
+.form-field--inline {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.form-field--inline .form-field__hint {
+  flex-basis: 100%;
+}
+
+.form-field__label {
+  font-weight: 600;
+}
+
+.form-field__required {
+  color: var(--color-warn);
+}
+
+.form-field__hint {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--color-muted);
+}
+
+.form-control {
+  width: 100%;
+  padding: 0.5rem 0.6rem;
+  font: inherit;
+  color: var(--color-text);
+  background: var(--color-bg);
+  border: 2px solid var(--color-border);
+  border-radius: 4px;
+}
+
+/* ---------- Форма задачі ---------- */
+
+.task-form {
+  max-width: 560px;
+  padding: 1rem;
+  background: var(--color-surface);
+  border: 2px solid var(--color-border);
+  border-radius: 6px;
+}
+
+.task-form__actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+/* ---------- Список і картка споруди ---------- */
 
 .structure-list {
   display: grid;
@@ -89,21 +263,9 @@ body {
   font-size: 0.95rem;
 }
 
-.status-badge {
-  align-self: flex-start;
-  margin: 0;
-  padding: 0.15rem 0.6rem;
-  font-size: 0.85rem;
-  font-weight: 600;
-  border-radius: 4px;
-}
-
-.status-badge--ready {
-  color: #11200a;
-  background: var(--color-accent);
-}
-
-.status-badge--pending {
-  color: #2a1c05;
-  background: var(--color-warn);
+.structure-card__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
 }

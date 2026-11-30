@@ -1,7 +1,12 @@
+import AppLayout from './components/layout/AppLayout.jsx';
 import HomePage from './pages/HomePage.jsx';
 
 function App() {
-  return <HomePage />;
+  return (
+    <AppLayout>
+      <HomePage />
+    </AppLayout>
+  );
 }
 
 export default App;
