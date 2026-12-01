@@ -18,8 +18,8 @@ App
         ├── SiteHeader
         │   └── MainNav
         └── <main>
-            └── HomePage                 (стан: фільтри, чернетка; хуки)
-                ├── PageHeading
+            └── HomePage                 (стан: фільтри, чернетка; похідні: selectedStructure, pageTitle; хуки)
+                ├── PageHeading          (title = pageTitle)
                 ├── Section (#structures)
                 │   ├── StructureFilters
                 │   │   └── FormField × 2 + AppButton
@@ -27,7 +27,7 @@ App
                 │       ├── EmptyState            (коли список порожній)
                 │       └── StructureCard × N     (стан: isExpanded)
                 │           ├── StatusBadge
-                │           └── AppButton × 2     (розгорнути / обрати)
+                │           └── AppButton × 2     (розгорнути / обрати → «Обрано»)
                 └── Section (#task-form)
                     ├── TaskDraftForm
                     │   ├── FormField × 4
@@ -66,7 +66,7 @@ src/
 
 | Компонент | Проп | Тип | Обов'язковий | Призначення |
 |-----------|------|-----|--------------|-------------|
-| `PageHeading` | `title` | string | так | Заголовок `h1` |
+| `PageHeading` | `title` | string | так | Заголовок `h1` (у `HomePage` — `pageTitle`: «<назва обраної споруди> — Довідник ферм і споруд Minecraft» або лише назва застосунку) |
 | | `lead` | string | ні (`''`) | Короткий вступ під заголовком |
 | `Section` | `id` | string | так | Якір секції та основа для `id` заголовка |
 | | `title` | string | так | Заголовок `h2` |
@@ -108,7 +108,7 @@ src/
 | | `onSelect` | `(id) => void` | ні | Передається в картки |
 | | `emptyTitle` | string | ні (`'Споруд поки немає'`) | Текст порожнього стану |
 | `StructureCard` | `structure` | `Structure` | так | `{ id, name, category, available, description }` |
-| | `isSelected` | boolean | ні (`false`) | Картка обрана (`aria-pressed`, виділення) |
+| | `isSelected` | boolean | ні (`false`) | Картка обрана: виділення, `aria-pressed`, підпис кнопки «Обрано» замість «Обрати» |
 | | `onSelect` | `(id) => void` | ні | Без нього кнопка «Обрати» вимкнена |
 | `StructureFilters` | `categories` | string[] | ні (`[]`) | Варіанти категорій |
 | | `category` | string | так | Поточна категорія (`'all'` — усі) |
@@ -131,10 +131,11 @@ src/
 |------|-----|-----------------|---------------|
 | `isExpanded` | локальний | `StructureCard` (`useState`) | Стосується лише однієї картки |
 | `category`, `availability` | піднятий | `useStructureFilters` у `HomePage` | Потрібні панелі фільтрів і списку |
-| `selectedId` | спільний | `SelectedStructureProvider` (Context) | Потрібен каталогу, формі, підсумку й заголовку вкладки |
+| `selectedId` | спільний | `SelectedStructureProvider` (Context) | Потрібен каталогу, формі, підсумку, заголовку сторінки й вкладки |
 | `draft` | піднятий | `HomePage` (`useState`) | Потрібен формі та підсумку |
 | `filteredStructures`, `categories` | похідний | обчислюється під час рендеру | Не дублюється в `useState`/`useEffect` |
 | `selectedStructure` | похідний | `structures.find(...)` за `selectedId` | Єдине джерело істини — каталог |
+| `pageTitle` | похідний | обчислюється в `HomePage` з `selectedStructure` | Один рядок для `h1` і `document.title`; не зберігається в state |
 
 ## 6. Хуки та контекст
 
@@ -143,7 +144,7 @@ src/
 | `useStructureFilters(structures)` | Стан фільтрів, похідні `categories` і `filteredStructures`, скидання |
 | `SelectedStructureProvider` | Зберігає `selectedId`, надає `selectStructure` і `clearSelection` |
 | `useSelectedStructure()` | Доступ до контексту; кидає помилку поза провайдером |
-| `useDocumentTitle(title)` | `useEffect` для `document.title` з cleanup, що відновлює попередній заголовок |
+| `useDocumentTitle(title)` | `useEffect` для `document.title` з cleanup, що відновлює попередній заголовок; у `HomePage` отримує `pageTitle` |
 
 ## 7. Ключові рішення
 
@@ -152,13 +153,14 @@ src/
 - **`key = structure.id`.** Ключ списку стабільний і не залежить від порядку елементів.
 - **Керована форма.** Поля використовують `value`/`checked` + `onChange`; стан тримає `HomePage`, форма лише відображає `values`. Оновлення чернетки — функціональне, з новим об'єктом (`{ ...previous, [name]: value }`).
 - **Вузький контекст.** У контексті зберігається лише `selectedId`, а не весь стан застосунку.
+- **Один похідний `pageTitle`.** Заголовок `h1` і `document.title` обчислюються з одного рядка під час рендеру, тому не можуть розійтися; окремого `useState`/`useEffect` для `h1` немає. `useEffect` потрібен лише для зовнішньої системи — `document.title`.
 - **Навігація без роутера.** `MainNav` веде якорями до секцій сторінки; у Л 2.2 її буде замінено на `NavLink`.
 - **Prop drilling.** Дані передаються на 2 рівні (`HomePage` → `StructureList` → `StructureCard`); для такої глибини додаткові механізми не потрібні, а контекст використано лише для справді спільного вибору.
 
 ## 8. Доступність
 
 - `FormField` пов'язує `label` з полем через `htmlFor`/`id`, підказка пов'язана через `aria-describedby`.
-- Кнопка розгортання має `aria-expanded` і `aria-controls`; кнопка вибору — `aria-pressed`.
+- Кнопка розгортання має `aria-expanded` і `aria-controls`; кнопка вибору — `aria-pressed`, а її видимий підпис змінюється на «Обрано» (стан не передається лише кольором).
 - `Section` позначає регіон через `aria-labelledby`; `StructureCard` і `TaskDraftSummary` — через `aria-labelledby` заголовка.
 - Панель фільтрів має `role="group"` та `aria-label`.
 - `EmptyState` має `role="status"`.
