@@ -1,5 +1,5 @@
 import { useContext } from 'react';
-import { SelectedStructureContext } from '../context/SelectedStructureContext.jsx';
+import { SelectedStructureContext } from '../context/structureContextObject.js';
 
 // Хук доступу до контексту з перевіркою наявності провайдера.
 function useSelectedStructure() {
