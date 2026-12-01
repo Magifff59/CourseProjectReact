@@ -39,7 +39,7 @@
 
 | Поле | Тип | Опис |
 |------|-----|------|
-| `id` | string | Унікальний ідентифікатор (`crypto.randomUUID()` для нових задач) |
+| `id` | string | Унікальний ідентифікатор (`crypto.randomUUID()` для нових задач; у демонстраційних даних — `"task-1"` тощо) |
 | `structureId` | string | Посилання на `id` споруди з каталогу |
 | `purpose` | string | Опис задачі, 10–500 символів після `trim()` |
 | `durationHours` | number | Орієнтовний час, ціле число від 1 до 8 |
@@ -47,30 +47,39 @@
 
 **Зв'язок:** одна споруда може мати багато задач (`task.structureId → structure.id`).
 
-## 5. Карта майбутніх сторінок і маршрутів
+## 5. Карта сторінок і маршрутів
 
-| Маршрут | Сторінка | Призначення | Етап |
+Маршрутизація підключена в Л 2.2 (`react-router`, `BrowserRouter`).
+
+| Маршрут | Сторінка | Призначення | Стан |
 |---------|----------|-------------|------|
-| `/` | `HomePage` | Огляд проєкту, статистика, переходи до розділів | Л 1.1 (стартова сторінка зі списком споруд), Л 2.2 (повноцінна головна) |
-| `/structures` | `StructuresPage` | Каталог споруд з фільтрами в URL | Л 2.2 |
-| `/structures/:structureId` | `StructureDetailsPage` | Деталі споруди, кнопка «Створити задачу для цієї споруди» | Л 2.2 |
-| `/tasks` | `TasksLayout` + `TasksListPage` | Журнал задач (вкладений розділ через `Outlet`), пошук, фільтри, сортування | Л 2.2 / Л 3.1 |
-| `/tasks/new` | `TaskCreatePage` | Створення задачі | Л 2.2 / Л 3.1 |
-| `/tasks/:taskId/edit` | `TaskEditPage` | Редагування задачі | Л 2.2 / Л 3.1 |
-| `*` | `NotFoundPage` | Сторінка 404 з поверненням на головну | Л 2.2 |
+| `/` | `HomePage` | Огляд проєкту, швидка статистика, переходи до розділів | Л 2.2 ✔ |
+| `/structures` | `StructuresPage` | Каталог споруд; фільтри в URL (`?category=…&availability=…`) | Л 2.2 ✔ |
+| `/structures/:structureId` | `StructureDetailsPage` | Деталі споруди, кнопка «Створити задачу для цієї споруди» (`/tasks/new?structureId=…`) | Л 2.2 ✔ |
+| `/tasks` | `TasksLayout` (`Outlet`) + `TasksListPage` (індексний) | Журнал задач: список запланованих задач | Л 2.2 ✔ (дані демонстраційні); пошук, фільтри й сортування — Л 3.1 |
+| `/tasks/new` | `TaskCreatePage` | Сторінка створення задачі (жива чернетка) | Л 2.2 ✔; збереження й валідація — Л 3.1 |
+| `/tasks/:taskId/edit` | `TaskEditPage` | Сторінка редагування задачі (чернетка з даними задачі) | Л 2.2 ✔; збереження й валідація — Л 3.1 |
+| `*` | `NotFoundPage` | Сторінка 404 з поверненням на головну | Л 2.2 ✔ |
 
-> На етапі Л 1 маршрутизація **не підключається**: наведена карта є планом на наступні роботи.
+> Прямий вхід за будь-якою адресою (оновлення сторінки, копіювання посилання) працює: dev-сервер Vite і `vite preview` повертають `index.html` для невідомих шляхів, а далі маршрут визначає `react-router`.
 
 ## 6. Структура каталогів
 
-```
+```text
 ├── docs/
 │   ├── project-plan.md
-│   └── component-architecture.md   (Л 1.2)
+│   └── component-architecture.md
 ├── src/
 │   ├── components/
-│   ├── data/
-│   ├── pages/
+│   │   ├── ui/            # PageHeading, Section, EmptyState, AppButton, LinkButton, FormField, StatusBadge
+│   │   ├── layout/        # AppLayout, SiteHeader, MainNav
+│   │   ├── structures/    # StructureList, StructureCard, StructureFilters
+│   │   └── tasks/         # TaskList, TaskCard, TaskDraftEditor, TaskDraftForm, TaskDraftSummary
+│   ├── context/           # SelectedStructureContext
+│   ├── hooks/             # useStructureFilters, useSelectedStructure, useDocumentTitle
+│   ├── data/              # structures.js, tasks.js, appInfo.js
+│   ├── pages/             # HomePage, StructuresPage, StructureDetailsPage,
+│   │                      # TasksLayout, TasksListPage, TaskCreatePage, TaskEditPage, NotFoundPage
 │   ├── App.jsx
 │   ├── main.jsx
 │   └── index.css
@@ -81,12 +90,16 @@
 
 ## 7. Етапи розробки
 
-| Етап | Зміст |
-|------|-------|
-| Л 1.1 | Старт на Vite, структура каталогів, план проєкту, локальні дані, стартова сторінка, README |
-| Л 1.2 | Компонентна декомпозиція, спільні UI-компоненти, статичний макет форми |
-| Л 2.1 | Локальний стан, хуки, Context API, керована чернетка форми |
-| Л 2.2 | Маршрутизація (`react-router`), фільтри в URL |
-| Л 3.1 | Валідація, CRUD задач у пам'яті, спільна форма, сповіщення |
-| Л 3.2 | Сервісний шар (mock + fetch), `loading` / `error` / `retry` |
-| Л 4.1 | Тести (Vitest + RTL), оптимізація, перевірка збірки |
+| Етап | Зміст | Статус |
+|------|-------|--------|
+| Л 1.1 | Старт на Vite, структура каталогів, план проєкту, локальні дані, стартова сторінка, README | виконано |
+| Л 1.2 | Компонентна декомпозиція, спільні UI-компоненти, статичний макет форми | виконано |
+| Л 2.1 | Локальний стан, хуки, Context API, керована чернетка форми | виконано |
+| Л 2.2 | Маршрутизація (`react-router`), вкладені маршрути, 404, фільтри в URL | виконано |
+| Л 3.1 | Валідація, CRUD задач у пам'яті, спільна форма, сповіщення | заплановано |
+| Л 3.2 | Сервісний шар (mock + fetch), `loading` / `error` / `retry` | заплановано |
+| Л 4.1 | Тести (Vitest + RTL), оптимізація, перевірка збірки | заплановано |
+
+## 8. Локальне середовище
+
+Розробка й перевірка виконуються локально через Node.js та npm (`npm install`, `npm run dev`, `npm run build`, `npm run preview`). Docker у проєкті не використовується. Зміни зберігаються в Git після завершення кожного етапу.

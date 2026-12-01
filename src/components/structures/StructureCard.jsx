@@ -1,10 +1,12 @@
 import { useState } from 'react';
 import AppButton from '../ui/AppButton.jsx';
+import LinkButton from '../ui/LinkButton.jsx';
 import StatusBadge from '../ui/StatusBadge.jsx';
 
 // Картка споруди. Локальний стан розгортання опису (useState) стосується лише
 // цієї картки, тому не піднімається вгору. Вибір (isSelected/onSelect) —
 // спільний стан, він приходить через props із контексту.
+// Посилання «Деталі» веде на маршрут /structures/:structureId.
 function StructureCard({ structure, isSelected = false, onSelect }) {
   const { id, name, category, available, description } = structure;
   const [isExpanded, setIsExpanded] = useState(false);
@@ -48,6 +50,13 @@ function StructureCard({ structure, isSelected = false, onSelect }) {
           >
             {isSelected ? 'Обрано' : 'Обрати'}
           </AppButton>
+          <LinkButton
+            to={`/structures/${id}`}
+            variant="secondary"
+            aria-label={`Деталі: ${name}`}
+          >
+            Деталі
+          </LinkButton>
         </div>
       </div>
     </article>

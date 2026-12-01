@@ -2,8 +2,9 @@ import AppButton from '../ui/AppButton.jsx';
 import FormField from '../ui/FormField.jsx';
 
 // Керована форма чернетки (Л 2.1): value/checked + onChange.
-// Стан живе на сторінці; форма лише відображає `values` і повідомляє про зміни.
+// Стан живе в батьківському компоненті; форма лише відображає `values` і повідомляє про зміни.
 // Збереження та валідація — Л 3.1, тому submit вимкнено, а onSubmit скасовує перезавантаження.
+// Л 2.2: необов'язковий `onCancel` додає кнопку «Скасувати» (програмний перехід виконує сторінка).
 function TaskDraftForm({
   structures = [],
   selectedId = '',
@@ -11,6 +12,7 @@ function TaskDraftForm({
   onSelectStructure,
   onChange,
   onReset,
+  onCancel,
 }) {
   const handleChange = (event) => {
     const { name, type, checked, value } = event.target;
@@ -28,7 +30,7 @@ function TaskDraftForm({
         id="task-structure"
         label="Споруда"
         required
-        hint="Можна обрати тут або кнопкою «Обрати» в каталозі."
+        hint="Можна обрати тут, кнопкою «Обрати» в каталозі або зі сторінки деталей споруди."
       >
         <select
           id="task-structure"
@@ -106,6 +108,11 @@ function TaskDraftForm({
           <AppButton variant="secondary" onClick={onReset}>
             Скинути чернетку
           </AppButton>
+          {onCancel ? (
+            <AppButton variant="secondary" onClick={onCancel}>
+              Скасувати
+            </AppButton>
+          ) : null}
         </div>
         <p className="form-field__hint">
           Це жива чернетка: збереження та валідацію буде реалізовано в Л 3.1.

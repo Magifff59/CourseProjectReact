@@ -1,9 +1,12 @@
-// Каркас: головне меню. На етапі Л 1.2 роутера ще немає,
-// тому пункти ведуть до секцій поточної сторінки через якорі (#...).
-// У Л 2.2 посилання буде замінено на NavLink.
+import { NavLink } from 'react-router';
+
+// Каркас: головне меню. NavLink сам визначає активний пункт за поточною адресою
+// і додає йому aria-current="page" (стилі — за селектором [aria-current='page']).
+// `end` потрібен для «/»: без нього пункт був би активним на всіх сторінках.
 const defaultItems = [
-  { href: '#structures', label: 'Каталог споруд' },
-  { href: '#task-form', label: 'Нова задача' },
+  { to: '/', label: 'Головна', end: true },
+  { to: '/structures', label: 'Каталог споруд' },
+  { to: '/tasks', label: 'Журнал задач' },
 ];
 
 function MainNav({ items = defaultItems }) {
@@ -11,10 +14,10 @@ function MainNav({ items = defaultItems }) {
     <nav aria-label="Основна навігація" className="main-nav">
       <ul className="main-nav__list">
         {items.map((item) => (
-          <li key={item.href}>
-            <a className="main-nav__link" href={item.href}>
+          <li key={item.to}>
+            <NavLink className="main-nav__link" to={item.to} end={item.end}>
               {item.label}
-            </a>
+            </NavLink>
           </li>
         ))}
       </ul>

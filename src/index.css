@@ -333,3 +333,177 @@ body {
   margin: 0 0 0.75rem;
   overflow-wrap: anywhere;
 }
+
+/* ---------- Л 2.2: маршрутизація ---------- */
+
+/* NavLink додає aria-current="page" активному пункту — стилізуємо за цим атрибутом. */
+.main-nav__link[aria-current='page'] {
+  color: var(--color-accent);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.3rem;
+}
+
+.sub-nav {
+  margin-bottom: 1rem;
+}
+
+.sub-nav__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sub-nav__link {
+  display: inline-block;
+  padding: 0.3rem 0.8rem;
+  color: var(--color-text);
+  text-decoration: none;
+  border: 2px solid var(--color-border);
+  border-radius: 4px;
+}
+
+.sub-nav__link:hover,
+.sub-nav__link:focus-visible {
+  border-color: var(--color-accent);
+}
+
+.sub-nav__link[aria-current='page'] {
+  color: #11200a;
+  font-weight: 700;
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+}
+
+/* Link з виглядом кнопки (компонент LinkButton). */
+.link-button {
+  display: inline-block;
+  text-decoration: none;
+}
+
+.page-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1.5rem;
+}
+
+.selection-note {
+  margin: 1rem 0 0;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stats__item {
+  display: flex;
+  flex-direction: column;
+  padding: 1rem;
+  background: var(--color-surface);
+  border: 2px solid var(--color-border);
+  border-radius: 6px;
+}
+
+.stats__value {
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--color-accent);
+}
+
+.stats__label {
+  color: var(--color-muted);
+}
+
+.quick-links {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+.quick-links a,
+.empty-state a:not(.app-button) {
+  color: var(--color-accent);
+}
+
+.details-list {
+  margin: 0;
+  padding: 1rem;
+  background: var(--color-surface);
+  border: 2px solid var(--color-border);
+  border-radius: 6px;
+}
+
+.details-list dt {
+  font-size: 0.85rem;
+  color: var(--color-muted);
+}
+
+.details-list dd {
+  margin: 0 0 0.75rem;
+  overflow-wrap: anywhere;
+}
+
+.details-list dd:last-child {
+  margin-bottom: 0;
+}
+
+.task-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.task-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  height: 100%;
+  padding: 1rem;
+  background: var(--color-surface);
+  border: 2px solid var(--color-border);
+  border-radius: 6px;
+}
+
+.task-card__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.task-card__title {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.task-card__duration {
+  flex-shrink: 0;
+  color: var(--color-muted);
+  font-weight: 600;
+}
+
+.task-card__purpose {
+  flex: 1;
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 0.95rem;
+}
+
+.task-card__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}

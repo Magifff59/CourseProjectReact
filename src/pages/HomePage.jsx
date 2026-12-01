@@ -1,104 +1,60 @@
-import { useState } from 'react';
+import { Link } from 'react-router';
 import PageHeading from '../components/ui/PageHeading.jsx';
 import Section from '../components/ui/Section.jsx';
-import StructureFilters from '../components/structures/StructureFilters.jsx';
-import StructureList from '../components/structures/StructureList.jsx';
-import TaskDraftForm from '../components/tasks/TaskDraftForm.jsx';
-import TaskDraftSummary from '../components/tasks/TaskDraftSummary.jsx';
+import { APP_TITLE } from '../data/appInfo.js';
 import { structures } from '../data/structures.js';
+import { tasks } from '../data/tasks.js';
 import useDocumentTitle from '../hooks/useDocumentTitle.js';
-import useSelectedStructure from '../hooks/useSelectedStructure.js';
-import useStructureFilters from '../hooks/useStructureFilters.js';
 
-const APP_TITLE = 'Довідник ферм і споруд Minecraft';
-const initialDraft = { purpose: '', durationHours: '1', needsHelp: false };
-
-// Сторінка — «розумний» компонент: тримає стан чернетки та з'єднує хуки.
+// Маршрут «/» — огляд проєкту: статистика й переходи до розділів.
 function HomePage() {
-  const { selectedId, selectStructure, clearSelection } = useSelectedStructure();
-  const {
-    category,
-    availability,
-    categories,
-    filteredStructures,
-    setCategory,
-    setAvailability,
-    resetFilters,
-  } = useStructureFilters(structures);
-  const [draft, setDraft] = useState(initialDraft);
+  useDocumentTitle(APP_TITLE);
 
-  // Похідні дані — обчислюються під час рендеру, не зберігаються в state.
-  const selectedStructure = structures.find((item) => item.id === selectedId) ?? null;
-  // Один рядок для <h1> сторінки і для document.title.
-  const pageTitle = selectedStructure
-    ? `${selectedStructure.name} — ${APP_TITLE}`
-    : APP_TITLE;
-
-  useDocumentTitle(pageTitle);
-
-  // Повторний клік на вже обраній споруді знімає вибір.
-  const handleCatalogSelect = (id) => {
-    if (id === selectedId) {
-      clearSelection();
-    } else {
-      selectStructure(id);
-    }
-  };
-
-  const handleFormSelect = (id) => {
-    if (id) {
-      selectStructure(id);
-    } else {
-      clearSelection();
-    }
-  };
-
-  // Функціональне оновлення: новий об'єкт, попередній не мутується.
-  const handleDraftChange = (name, value) => {
-    setDraft((previous) => ({ ...previous, [name]: value }));
-  };
-
-  const handleDraftReset = () => {
-    setDraft(initialDraft);
-    clearSelection();
-  };
+  // Похідна статистика — обчислюється під час рендеру.
+  const readyCount = structures.filter((structure) => structure.available).length;
+  const stats = [
+    { label: 'Споруд у каталозі', value: structures.length },
+    { label: 'Майданчик готовий', value: readyCount },
+    { label: 'Потрібна підготовка', value: structures.length - readyCount },
+    { label: 'Задач у журналі', value: tasks.length },
+  ];
 
   return (
     <>
       <PageHeading
-        title={pageTitle}
+        title={APP_TITLE}
         lead="Журнал задач на будівництво: каталог ферм і споруд зі статусом готовності майданчика та описом того, що потрібно для побудови."
       />
 
-      <Section id="structures" title="Каталог споруд" count={filteredStructures.length}>
-        <StructureFilters
-          categories={categories}
-          category={category}
-          availability={availability}
-          onCategoryChange={setCategory}
-          onAvailabilityChange={setAvailability}
-          onReset={resetFilters}
-        />
-        <StructureList
-          structures={filteredStructures}
-          selectedId={selectedId}
-          onSelect={handleCatalogSelect}
-          emptyTitle="За обраними фільтрами споруд не знайдено"
-        />
+      <Section id="overview" title="Швидка статистика">
+        <ul className="stats">
+          {stats.map((item) => (
+            <li key={item.label} className="stats__item">
+              <span className="stats__value">{item.value}</span>
+              <span className="stats__label">{item.label}</span>
+            </li>
+          ))}
+        </ul>
       </Section>
 
-      <Section id="task-form" title="Нова задача на будівництво (чернетка)">
-        <div className="draft-layout">
-          <TaskDraftForm
-            structures={structures}
-            selectedId={selectedId}
-            values={draft}
-            onSelectStructure={handleFormSelect}
-            onChange={handleDraftChange}
-            onReset={handleDraftReset}
-          />
-          <TaskDraftSummary structure={selectedStructure} draft={draft} />
-        </div>
+      <Section id="sections" title="Розділи">
+        <ul className="quick-links">
+          <li>
+            <Link to="/structures">Каталог ферм і споруд</Link>
+          </li>
+          <li>
+            <Link to="/structures?availability=ready">Лише споруди з готовим майданчиком</Link>
+          </li>
+          <li>
+            <Link to="/structures?category=Ресурси">Споруди категорії «Ресурси»</Link>
+          </li>
+          <li>
+            <Link to="/tasks">Журнал задач на будівництво</Link>
+          </li>
+          <li>
+            <Link to="/tasks/new">Створити нову задачу</Link>
+          </li>
+        </ul>
       </Section>
     </>
   );
