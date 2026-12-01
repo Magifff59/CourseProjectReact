@@ -15,7 +15,7 @@
 | Шлях | Компонент | Параметри |
 |------|-----------|-----------|
 | `/` | `HomePage` | — |
-| `/structures` | `StructuresPage` | query: `category`, `availability` |
+| `/structures` | `StructuresPage` |query:  `category`, `availability` |
 | `/structures/:structureId` | `StructureDetailsPage` | `useParams` → `structureId` |
 | `/tasks` | `TasksLayout` → `Outlet` | — |
 | `/tasks` (index) | `TasksListPage` | — |
