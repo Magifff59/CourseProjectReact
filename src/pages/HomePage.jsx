@@ -29,10 +29,12 @@ function HomePage() {
 
   // Похідні дані — обчислюються під час рендеру, не зберігаються в state.
   const selectedStructure = structures.find((item) => item.id === selectedId) ?? null;
+  // Один рядок для <h1> сторінки і для document.title.
+  const pageTitle = selectedStructure
+    ? `${selectedStructure.name} — ${APP_TITLE}`
+    : APP_TITLE;
 
-  useDocumentTitle(
-    selectedStructure ? `${selectedStructure.name} — ${APP_TITLE}` : APP_TITLE,
-  );
+  useDocumentTitle(pageTitle);
 
   // Повторний клік на вже обраній споруді знімає вибір.
   const handleCatalogSelect = (id) => {
@@ -64,7 +66,7 @@ function HomePage() {
   return (
     <>
       <PageHeading
-        title="Довідник ферм і споруд Minecraft"
+        title={pageTitle}
         lead="Журнал задач на будівництво: каталог ферм і споруд зі статусом готовності майданчика та описом того, що потрібно для побудови."
       />
 

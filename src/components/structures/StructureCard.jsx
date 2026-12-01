@@ -46,7 +46,7 @@ function StructureCard({ structure, isSelected = false, onSelect }) {
             disabled={!onSelect}
             onClick={() => onSelect?.(id)}
           >
-            Обрати
+            {isSelected ? 'Обрано' : 'Обрати'}
           </AppButton>
         </div>
       </div>
