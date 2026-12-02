@@ -1,10 +1,10 @@
-# Компонентна архітектура (Л 1.2, оновлено в Л 2.1 і Л 2.2)
+# Компонентна архітектура (Л 1.2, оновлено в Л 2.1, Л 2.2 і Л 3.1)
 
 ## 1. Принципи
 
 - Лише функціональні компоненти (JavaScript/JSX).
 - Спільні UI-компоненти та більшість предметних компонентів чисті: результат залежить лише від `props`.
-- Стан розміщується якомога ближче до місця використання: розгортання опису — в `StructureCard`, поля чернетки — в `TaskDraftEditor`, фільтри каталогу — в URL, вибір споруди — у контексті.
+- Стан розміщується якомога ближче до місця використання: розгортання опису — в `StructureCard`, поля форми задачі — в `TaskForm`, колекція задач — у `TasksProvider` (`useReducer`), фільтри каталогу й журналу — в URL, вибір споруди — у контексті.
 - Односпрямований потік даних: дані й обробники передаються вниз через `props`, події піднімаються вгору через колбеки.
 - Композиція через `children`: `AppLayout`, `SiteHeader`, `Section`, `FormField`, `EmptyState`, `StatusBadge`; у `TasksLayout` дочірні сторінки підставляються через `Outlet`.
 - Три рівні компонентів: спільні UI → каркас → предметні; над ними — сторінки (`pages/`), які відповідають маршрутам.
@@ -18,7 +18,7 @@
 | `/structures` | `StructuresPage` |query:  `category`, `availability` |
 | `/structures/:structureId` | `StructureDetailsPage` | `useParams` → `structureId` |
 | `/tasks` | `TasksLayout` → `Outlet` | — |
-| `/tasks` (index) | `TasksListPage` | — |
+| `/tasks` (index) | `TasksListPage` | query: `q`, `structure`, `help`, `sort` |
 | `/tasks/new` | `TaskCreatePage` | query: `structureId` |
 | `/tasks/:taskId/edit` | `TaskEditPage` | `useParams` → `taskId` |
 | `*` | `NotFoundPage` | — |
@@ -29,6 +29,7 @@
 BrowserRouter                            (main.jsx)
 └── App
     └── SelectedStructureProvider        (контекст вибору споруди; над <Routes>)
+        └── TasksProvider                (колекція задач, useReducer; над <Routes>)
         └── AppLayout
             ├── SiteHeader
             │   └── MainNav              (NavLink × 3, aria-current="page")
@@ -42,13 +43,13 @@ BrowserRouter                            (main.jsx)
                     ├── "/structures/:structureId"  StructureDetailsPage
                     │   └── PageHeading + Section (StatusBadge, LinkButton × 2) | EmptyState (споруду не знайдено)
                     ├── "/tasks"             TasksLayout (PageHeading + підменю NavLink × 2 + Outlet)
-                    │   ├── index            TasksListPage → Section → TaskList → TaskCard × N
-                    │   ├── "new"            TaskCreatePage → Section → TaskDraftEditor
-                    │   └── ":taskId/edit"   TaskEditPage → TaskEditor → Section → TaskDraftEditor | EmptyState
+                    │   ├── index            TasksListPage → Section → TaskFilters (URL) + TaskList → TaskCard × N (Редагувати / Видалити)
+                    │   ├── "new"            TaskCreatePage → Section → TaskForm
+                    │   └── ":taskId/edit"   TaskEditPage → Section → TaskForm | EmptyState
                     └── "*"                  NotFoundPage
 ```
 
-`TaskDraftEditor` містить стан полів чернетки й компонує `TaskDraftForm` та `TaskDraftSummary`.
+`TaskForm` містить стан полів, `touched` і спробу відправки, викликає `validateTask` під час рендеру та компонує поля з `TaskDraftSummary`. `TasksLayout` показує сповіщення (`role="status"`) над `Outlet`.
 
 ## 4. Структура каталогів
 
@@ -58,10 +59,11 @@ src/
 │   ├── ui/            PageHeading, Section, EmptyState, AppButton, LinkButton, FormField, StatusBadge
 │   ├── layout/        AppLayout, SiteHeader, MainNav
 │   ├── structures/    StructureList, StructureCard, StructureFilters
-│   └── tasks/         TaskList, TaskCard, TaskDraftEditor, TaskDraftForm, TaskDraftSummary
+│   └── tasks/         TaskList, TaskCard, TaskFilters, TaskForm, TaskDraftSummary
 ├── context/           SelectedStructureContext (SelectedStructureProvider)
 ├── hooks/             useStructureFilters, useSelectedStructure, useDocumentTitle
-├── data/              structures.js, tasks.js, appInfo.js
+├── utils/             validateTask.js, taskFilters.js
+├── data/              structures.js, tasks.js (початкові задачі), appInfo.js
 ├── pages/             HomePage, StructuresPage, StructureDetailsPage,
 │                      TasksLayout, TasksListPage, TaskCreatePage, TaskEditPage, NotFoundPage
 ├── App.jsx
@@ -104,6 +106,7 @@ src/
 | `FormField` | `id` | string | так | `id` поля; зв'язує `label` з елементом керування |
 | | `label` | string | так | Підпис поля |
 | | `hint` | string | ні (`''`) | Підказка з `id="<id>-hint"` |
+| | `error` (Л 3.1) | string | ні (`''`) | Текст помилки з `id="<id>-error"` |
 | | `required` | boolean | ні (`false`) | Показує позначку «*» |
 | | `inline` | boolean | ні (`false`) | Розташування елемента перед підписом (чекбокс) |
 | | `children` | node | так | Елемент керування |
@@ -137,23 +140,24 @@ src/
 | | `onCategoryChange` | `(value) => void` | так | Зміна категорії |
 | | `onAvailabilityChange` | `(value) => void` | так | Зміна готовності |
 | | `onReset` | function | так | Скидання фільтрів |
-| `TaskList` (Л 2.2) | `tasks` | `Task[]` | ні (`[]`) | Задачі для відображення |
+| `TaskList` | `tasks` | `Task[]` | ні (`[]`) | Задачі для відображення (уже відфільтровані й відсортовані) |
 | | `structures` | `Structure[]` | ні (`[]`) | Для пошуку назви споруди за `structureId` |
-| `TaskCard` (Л 2.2) | `task` | `Task` | так | `{ id, structureId, purpose, durationHours, needsHelp }` |
+| | `onDelete` (Л 3.1) | `(task) => void` | ні | Передається в картки; підтвердження виконує сторінка |
+| `TaskCard` | `task` | `Task` | так | `{ id, structureId, purpose, durationHours, needsHelp, createdAt }` |
 | | `structureName` | string \| null | ні (`null`) | Назва споруди; без неї — «Споруду не знайдено» |
-| `TaskDraftEditor` (Л 2.2) | `structures` | `Structure[]` | ні (`[]`) | Варіанти для списку «Споруда» |
-| | `selectedId` | string | ні (`''`) | Обрана споруда (керується сторінкою) |
-| | `initialValues` | `{ purpose, durationHours, needsHelp }` | ні (порожня чернетка) | Початкові значення полів |
-| | `onSelectStructure` | `(id) => void` | так | Вибір споруди (`''` — зняти) |
-| | `onResetStructure` | function | ні | Скидання споруди при скиданні чернетки |
-| | `onCancel` | function | ні | Кнопка «Скасувати» |
-| `TaskDraftForm` | `structures` | `Structure[]` | ні (`[]`) | Варіанти для списку «Споруда» |
-| | `selectedId` | string \| null | ні | Обрана споруда |
-| | `values` | `{ purpose, durationHours, needsHelp }` | так | Поточна чернетка |
-| | `onSelectStructure` | `(id) => void` | так | Вибір споруди зі списку |
-| | `onChange` | `(name, value) => void` | так | Зміна поля чернетки |
-| | `onReset` | function | так | Скидання чернетки |
-| | `onCancel` (Л 2.2) | function | ні | Якщо передано — показується кнопка «Скасувати» |
+| | `onDelete` (Л 3.1) | `(task) => void` | ні | Якщо передано — показується кнопка «Видалити» |
+| `TaskFilters` (Л 3.1) | `query` | string | ні (`''`) | Початковий текст пошуку (з URL) |
+| | `structureId` | string | так | `'all'` або `id` споруди |
+| | `help` | `'all'` \| `'yes'` \| `'no'` | так | Фільтр за напарником |
+| | `sort` | `'newest'` \| `'oldest'` \| `'duration-desc'` \| `'duration-asc'` | так | Сортування |
+| | `structures` | `Structure[]` | ні (`[]`) | Варіанти фільтра за спорудою |
+| | `onQueryChange`, `onStructureChange`, `onHelpChange`, `onSortChange` | `(value) => void` | так | Зміна відповідного параметра |
+| | `onReset` | function | так | Скидання пошуку й фільтрів |
+| `TaskForm` (Л 3.1) | `structures` | `Structure[]` | ні (`[]`) | Варіанти для списку «Споруда» та для валідації |
+| | `initialValues` | `{ structureId, purpose, durationHours, needsHelp }` | ні (порожня форма) | Початкові значення (редагування — дані задачі) |
+| | `submitLabel` | string | ні (`'Зберегти задачу'`) | Підпис кнопки відправки |
+| | `onSubmit` | `(payload) => void` | так | Викликається лише з валідним `payload` (trim, число) |
+| | `onCancel` | function | ні | Якщо передано — показується кнопка «Скасувати» |
 | `TaskDraftSummary` | `structure` | `Structure` \| null | ні (`null`) | Обрана споруда |
 | | `draft` | `{ purpose, durationHours, needsHelp }` | так | Чернетка для відображення |
 
@@ -164,9 +168,13 @@ src/
 | `isExpanded` | локальний | `StructureCard` (`useState`) | Стосується лише однієї картки |
 | `category`, `availability` | **URL** (Л 2.2) | `useSearchParams` у `useStructureFilters` | Зберігаються при оновленні сторінки й у посиланні; без дублювання в `useState` |
 | `selectedId` | спільний | `SelectedStructureProvider` (Context) | Потрібен каталогу й сторінці створення задачі; зберігається між маршрутами, бо провайдер стоїть над `Routes` |
-| `structureId` (сторінка створення) | **URL** + контекст | `?structureId=…`, інакше `selectedId` | Обчислюється під час рендеру; невідомий id → «не обрано» |
-| `structureId` (сторінка редагування) | локальний | `useState` у `TaskEditor` | Чернетка редагування задачі; початкове значення — з даних задачі |
-| `draft` (`purpose`, `durationHours`, `needsHelp`) | локальний | `TaskDraftEditor` (`useState`) | Потрібен лише формі та підсумку всередині редактора |
+| `initialStructureId` (сторінка створення) | **URL** + контекст | `?structureId=…`, інакше `selectedId` | Лише початкове значення форми; невідомий id → «не обрано» |
+| `tasks`, `notice` | **спільний** (Л 3.1) | `TasksProvider` (`useReducer`) | Потрібні списку, формам, головній і деталям споруди; провайдер над `Routes` |
+| `values`, `touched`, `submitAttempted` | локальний (Л 3.1) | `TaskForm` (`useState`) | Стосуються лише однієї форми |
+| `errors` | похідний (Л 3.1) | `validateTask(values)` під час рендеру | Не зберігаються в state |
+| `q`, `structure`, `help`, `sort` (журнал) | **URL** (Л 3.1) | `useSearchParams` у `useTaskFilters` | Посилання на відфільтрований список; без дублювання в `useState` |
+| `searchText` | локальний (Л 3.1) | `TaskFilters` (`useState`) | Лише для миттєвого відгуку поля пошуку; фільтрація йде за URL |
+| `visibleTasks` | похідний (Л 3.1) | `filterAndSortTasks(...)` під час рендеру | Не дублюється в `useState`/`useEffect` |
 | `filteredStructures`, `categories` | похідний | обчислюється під час рендеру | Не дублюється в `useState`/`useEffect` |
 | `selectedStructure` | похідний | `structures.find(...)` за id | Єдине джерело істини — каталог |
 | `structure`, `task` на сторінках деталей/редагування | похідний | `find` за параметром `useParams` | Не зберігаються в state |
@@ -176,10 +184,12 @@ src/
 | Елемент | Призначення |
 |---------|-------------|
 | `useStructureFilters(structures)` | Читає фільтри з `useSearchParams`, перевіряє значення, повертає похідні `categories` і `filteredStructures`; `setCategory`, `setAvailability`, `resetFilters` змінюють URL (з `replace`) |
+| `useTaskFilters(tasks, structures)` (Л 3.1) | Читає `q`, `structure`, `help`, `sort` з URL, перевіряє значення, повертає похідні `visibleTasks`, `hasActiveFilters` і сеттери (значення за замовчуванням видаляються з URL) |
+| `TasksProvider` / `useTasks()` (Л 3.1) | `useReducer(tasksReducer)`: `tasks`, `notice`, `createTask` (`crypto.randomUUID()`, `createdAt`), `updateTask`, `deleteTask`, `dismissNotice`; сповіщення зникає за 6 с (`useEffect` з очищенням таймера); хук кидає помилку поза провайдером |
 | `SelectedStructureProvider` | Зберігає `selectedId`, надає `selectStructure` і `clearSelection` |
 | `useSelectedStructure()` | Доступ до контексту; кидає помилку поза провайдером |
 | `useDocumentTitle(title)` | `useEffect` для `document.title` з cleanup, що відновлює попередній заголовок; кожна сторінка передає свій заголовок |
-| Хуки `react-router` | `useParams` (деталі, редагування), `useSearchParams` (фільтри, `structureId`), `useNavigate` («Скасувати»), `Outlet`, `NavLink`, `Link` |
+| Хуки `react-router` | `useParams` (деталі, редагування), `useSearchParams` (фільтри, `structureId`), `useNavigate` («Скасувати», перехід після збереження), `Outlet`, `NavLink`, `Link` |
 
 ## 8. Ключові рішення
 
@@ -189,9 +199,11 @@ src/
 - **`Link`/`NavLink` замість `<a href>`.** Перехід відбувається без перезавантаження сторінки, стан застосунку зберігається. `NavLink` додає `aria-current="page"` активному пункту.
 - **`useNavigate` — для програмного переходу.** Кнопка «Скасувати» повертає до `/tasks`; прості переходи залишаються декларативними (`Link`).
 - **Передача вибору в форму.** Зі сторінки деталей споруда передається query-параметром `?structureId=…` (працює після оновлення); у каталозі зберігається вибір кнопкою «Обрати» через контекст.
-- **Спільний редактор.** `TaskDraftEditor` використовується і для створення, і для редагування; на сторінці редагування `key={task.id}` скидає стан при переході до іншої задачі.
+- **Спільна форма.** `TaskForm` використовується і для створення, і для редагування (різні `initialValues`, `submitLabel`, `onSubmit`); `key` на сторінці перемонтовує форму при зміні задачі чи початкової споруди.
+- **Валідація — чиста функція.** `validateTask` у `utils/` не залежить від React, повертає об'єкт помилок; помилки виводяться під час рендеру, видимість керується `touched` і `submitAttempted`.
+- **Reducer + Context.** Усі зміни колекції проходять через `tasksReducer` (нові масиви й об'єкти, без мутацій); побічні дії (`randomUUID`, дата, `window.confirm`) виконуються до `dispatch`.
 - **Вузький контекст.** У контексті зберігається лише `selectedId`.
-- **Демонстраційні дані задач.** `src/data/tasks.js` потрібен лише для перегляду маршрутів; у Л 3.1 його замінить колекція в провайдері.
+- **Початкові дані задач.** `src/data/tasks.js` (`initialTasks`) — лише стартове значення провайдера; після перезавантаження сторінки зміни губляться (збереження — Л 3.2).
 - **Помилкові адреси.** Невідомий шлях → `NotFoundPage` (`*`); відомий шлях із неіснуючим id → `EmptyState` із посиланням назад.
 
 ## 9. Доступність
@@ -204,4 +216,5 @@ src/
 - Панель фільтрів має `role="group"` та `aria-label`.
 - `EmptyState` має `role="status"`.
 - `document.title` оновлюється на кожній сторінці.
-- Форма має `noValidate` — власну валідацію буде додано в Л 3.1.
+- Форма має `noValidate`; поля з помилкою мають `aria-invalid` і `aria-describedby` (підказка + помилка), при невдалій відправці фокус переходить на перше некоректне поле.
+- Контейнер сповіщень `role="status"` завжди присутній у DOM, тому скрінрідер озвучує появу повідомлень про створення, оновлення й видалення.

@@ -1,19 +1,21 @@
 import { useNavigate, useSearchParams } from 'react-router';
 import Section from '../components/ui/Section.jsx';
-import TaskDraftEditor from '../components/tasks/TaskDraftEditor.jsx';
+import TaskForm from '../components/tasks/TaskForm.jsx';
 import { APP_TITLE } from '../data/appInfo.js';
 import { structures } from '../data/structures.js';
 import useDocumentTitle from '../hooks/useDocumentTitle.js';
 import useSelectedStructure from '../hooks/useSelectedStructure.js';
+import useTasks from '../hooks/useTasks.js';
 
-// Маршрут /tasks/new. Споруда визначається так:
-//   1) параметр ?structureId=... (посилання зі сторінки деталей, переживає оновлення);
+// Маршрут /tasks/new. Початкова споруда визначається так:
+//   1) параметр ?structureId=... (посилання зі сторінки деталей);
 //   2) інакше — спільний вибір із контексту (кнопка «Обрати» в каталозі).
-// Значення виводиться під час рендеру, окремого useState для нього немає.
+// Далі вибір живе в полі форми. Після збереження — перехід до списку.
 function TaskCreatePage() {
   const navigate = useNavigate();
-  const [searchParams, setSearchParams] = useSearchParams();
-  const { selectedId, clearSelection } = useSelectedStructure();
+  const [searchParams] = useSearchParams();
+  const { selectedId } = useSelectedStructure();
+  const { createTask } = useTasks();
 
   useDocumentTitle(`Нова задача — ${APP_TITLE}`);
 
@@ -21,25 +23,27 @@ function TaskCreatePage() {
     ? searchParams.get('structureId')
     : selectedId;
   // Невідомий id (ручна правка URL) трактується як «споруду не обрано».
-  const structureId = structures.find((item) => item.id === requestedId)?.id ?? '';
+  const initialStructureId = structures.find((item) => item.id === requestedId)?.id ?? '';
 
-  // Вибір у формі записується в URL: replace не засмічує історію переходів.
-  const handleSelectStructure = (id) => {
-    setSearchParams({ structureId: id }, { replace: true });
-  };
-
-  const handleResetStructure = () => {
-    clearSelection();
-    setSearchParams({}, { replace: true });
+  const handleSubmit = (payload) => {
+    createTask(payload);
+    navigate('/tasks');
   };
 
   return (
-    <Section id="task-create" title="Нова задача на будівництво (чернетка)">
-      <TaskDraftEditor
+    <Section id="task-create" title="Нова задача на будівництво">
+      {/* key: при зміні початкової споруди форма створюється заново з новими значеннями. */}
+      <TaskForm
+        key={initialStructureId}
         structures={structures}
-        selectedId={structureId}
-        onSelectStructure={handleSelectStructure}
-        onResetStructure={handleResetStructure}
+        initialValues={{
+          structureId: initialStructureId,
+          purpose: '',
+          durationHours: '1',
+          needsHelp: false,
+        }}
+        submitLabel="Створити задачу"
+        onSubmit={handleSubmit}
         onCancel={() => navigate('/tasks')}
       />
     </Section>

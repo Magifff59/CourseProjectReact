@@ -6,12 +6,13 @@ import Section from '../components/ui/Section.jsx';
 import StatusBadge from '../components/ui/StatusBadge.jsx';
 import { APP_TITLE } from '../data/appInfo.js';
 import { structures } from '../data/structures.js';
-import { tasks } from '../data/tasks.js';
 import useDocumentTitle from '../hooks/useDocumentTitle.js';
+import useTasks from '../hooks/useTasks.js';
 
 // Маршрут /structures/:structureId — деталі однієї споруди.
 function StructureDetailsPage() {
   const { structureId } = useParams();
+  const { tasks } = useTasks();
   const structure = structures.find((item) => item.id === structureId) ?? null;
 
   useDocumentTitle(

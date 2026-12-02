@@ -44,21 +44,22 @@
 | `purpose` | string | Опис задачі, 10–500 символів після `trim()` |
 | `durationHours` | number | Орієнтовний час, ціле число від 1 до 8 |
 | `needsHelp` | boolean | Чи потрібен напарник; якщо `durationHours > 4`, значення має бути `true` |
+| `createdAt` | string (ISO) | Дата додавання (Л 3.1): ставиться при створенні, використовується для сортування «за датою додавання» |
 
 **Зв'язок:** одна споруда може мати багато задач (`task.structureId → structure.id`).
 
 ## 5. Карта сторінок і маршрутів
 
-Маршрутизація підключена в Л 2.2 (`react-router`, `BrowserRouter`).
+Маршрутизація підключена в Л 2.2 (`react-router`, `BrowserRouter`); CRUD задач — Л 3.1.
 
 | Маршрут | Сторінка | Призначення | Стан |
 |---------|----------|-------------|------|
 | `/` | `HomePage` | Огляд проєкту, швидка статистика, переходи до розділів | Л 2.2 ✔ |
 | `/structures` | `StructuresPage` | Каталог споруд; фільтри в URL (`?category=…&availability=…`) | Л 2.2 ✔ |
 | `/structures/:structureId` | `StructureDetailsPage` | Деталі споруди, кнопка «Створити задачу для цієї споруди» (`/tasks/new?structureId=…`) | Л 2.2 ✔ |
-| `/tasks` | `TasksLayout` (`Outlet`) + `TasksListPage` (індексний) | Журнал задач: список запланованих задач | Л 2.2 ✔ (дані демонстраційні); пошук, фільтри й сортування — Л 3.1 |
-| `/tasks/new` | `TaskCreatePage` | Сторінка створення задачі (жива чернетка) | Л 2.2 ✔; збереження й валідація — Л 3.1 |
-| `/tasks/:taskId/edit` | `TaskEditPage` | Сторінка редагування задачі (чернетка з даними задачі) | Л 2.2 ✔; збереження й валідація — Л 3.1 |
+| `/tasks` | `TasksLayout` (`Outlet`) + `TasksListPage` (індексний) | Журнал задач: список запланованих задач | Л 3.1 ✔ (список із колекції в провайдері; пошук, фільтри, сортування в URL: `?q=&structure=&help=&sort=`; видалення з підтвердженням) |
+| `/tasks/new` | `TaskCreatePage` | Створення задачі: валідація, збереження, перехід до списку | Л 3.1 ✔ |
+| `/tasks/:taskId/edit` | `TaskEditPage` | Редагування задачі: форма з даними задачі, збереження, перехід до списку | Л 3.1 ✔ |
 | `*` | `NotFoundPage` | Сторінка 404 з поверненням на головну | Л 2.2 ✔ |
 
 > Прямий вхід за будь-якою адресою (оновлення сторінки, копіювання посилання) працює: dev-сервер Vite і `vite preview` повертають `index.html` для невідомих шляхів, а далі маршрут визначає `react-router`.
@@ -74,10 +75,11 @@
 │   │   ├── ui/            # PageHeading, Section, EmptyState, AppButton, LinkButton, FormField, StatusBadge
 │   │   ├── layout/        # AppLayout, SiteHeader, MainNav
 │   │   ├── structures/    # StructureList, StructureCard, StructureFilters
-│   │   └── tasks/         # TaskList, TaskCard, TaskDraftEditor, TaskDraftForm, TaskDraftSummary
-│   ├── context/           # SelectedStructureContext
-│   ├── hooks/             # useStructureFilters, useSelectedStructure, useDocumentTitle
-│   ├── data/              # structures.js, tasks.js, appInfo.js
+│   │   └── tasks/         # TaskList, TaskCard, TaskFilters, TaskForm, TaskDraftSummary
+│   ├── context/           # SelectedStructureContext, TasksContext (+ tasksReducer)
+│   ├── hooks/             # useStructureFilters, useTaskFilters, useSelectedStructure, useTasks, useDocumentTitle
+│   ├── utils/             # validateTask.js, taskFilters.js
+│   ├── data/              # structures.js, tasks.js (початкові задачі), appInfo.js
 │   ├── pages/             # HomePage, StructuresPage, StructureDetailsPage,
 │   │                      # TasksLayout, TasksListPage, TaskCreatePage, TaskEditPage, NotFoundPage
 │   ├── App.jsx
@@ -96,8 +98,8 @@
 | Л 1.2 | Компонентна декомпозиція, спільні UI-компоненти, статичний макет форми | виконано |
 | Л 2.1 | Локальний стан, хуки, Context API, керована чернетка форми | виконано |
 | Л 2.2 | Маршрутизація (`react-router`), вкладені маршрути, 404, фільтри в URL | виконано |
-| Л 3.1 | Валідація, CRUD задач у пам'яті, спільна форма, сповіщення | заплановано |
-| Л 3.2 | Сервісний шар (mock + fetch), `loading` / `error` / `retry` | заплановано |
+| Л 3.1 | Валідація, CRUD задач у пам'яті (`useReducer` + Context), спільна форма, сповіщення, пошук/фільтри/сортування в URL | виконано |
+| Л 3.2 | Сервісний шар (mock + `localStorage` + fetch), збереження між перезавантаженнями, `loading` / `error` / `retry` | заплановано |
 | Л 4.1 | Тести (Vitest + RTL), оптимізація, перевірка збірки | заплановано |
 
 ## 8. Локальне середовище

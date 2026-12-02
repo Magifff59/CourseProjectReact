@@ -1,18 +1,19 @@
-import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import EmptyState from '../components/ui/EmptyState.jsx';
 import LinkButton from '../components/ui/LinkButton.jsx';
 import Section from '../components/ui/Section.jsx';
-import TaskDraftEditor from '../components/tasks/TaskDraftEditor.jsx';
+import TaskForm from '../components/tasks/TaskForm.jsx';
 import { APP_TITLE } from '../data/appInfo.js';
 import { structures } from '../data/structures.js';
-import { tasks } from '../data/tasks.js';
 import useDocumentTitle from '../hooks/useDocumentTitle.js';
+import useTasks from '../hooks/useTasks.js';
 
-// Маршрут /tasks/:taskId/edit. Поля форми ініціалізуються даними задачі.
-// Збереження змін — Л 3.1, тому тут лише відкривається чернетка для перегляду.
+// Маршрут /tasks/:taskId/edit. Форма заповнюється даними задачі з колекції;
+// після збереження — оновлення в провайдері й перехід до списку.
 function TaskEditPage() {
   const { taskId } = useParams();
+  const { tasks, updateTask } = useTasks();
+  const navigate = useNavigate();
   const task = tasks.find((item) => item.id === taskId) ?? null;
 
   useDocumentTitle(
@@ -31,29 +32,26 @@ function TaskEditPage() {
     );
   }
 
-  // key змушує React створити редактор заново при переході /tasks/a/edit → /tasks/b/edit,
-  // тому початкові значення useState завжди відповідають поточній задачі.
-  return <TaskEditor key={task.id} task={task} />;
-}
-
-function TaskEditor({ task }) {
-  const navigate = useNavigate();
-  const [structureId, setStructureId] = useState(task.structureId);
-
-  const initialValues = {
-    purpose: task.purpose,
-    durationHours: String(task.durationHours),
-    needsHelp: task.needsHelp,
+  const handleSubmit = (payload) => {
+    updateTask(task.id, payload);
+    navigate('/tasks');
   };
 
+  // key: при переході /tasks/a/edit → /tasks/b/edit форма створюється заново,
+  // тому початкові значення useState завжди відповідають поточній задачі.
   return (
-    <Section id="task-edit" title="Редагування задачі (чернетка)">
-      <TaskDraftEditor
+    <Section id="task-edit" title="Редагування задачі">
+      <TaskForm
+        key={task.id}
         structures={structures}
-        selectedId={structureId}
-        initialValues={initialValues}
-        onSelectStructure={setStructureId}
-        onResetStructure={() => setStructureId(task.structureId)}
+        initialValues={{
+          structureId: task.structureId,
+          purpose: task.purpose,
+          durationHours: String(task.durationHours),
+          needsHelp: task.needsHelp,
+        }}
+        submitLabel="Зберегти зміни"
+        onSubmit={handleSubmit}
         onCancel={() => navigate('/tasks')}
       />
     </Section>

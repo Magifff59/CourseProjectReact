@@ -2,7 +2,7 @@
 
 Навчальний застосунок на React + Vite: довідник ферм і споруд зі статусом готовності майданчика та журнал задач на будівництво.
 
-**Поточний етап:** Лабораторна робота 2.2 — клієнтська маршрутизація (`react-router`): сторінки, вкладений розділ журналу задач, сторінка 404, `NavLink` і фільтри каталогу в URL.
+**Поточний етап:** Лабораторна робота 3.1 — форми, валідація та локальний CRUD задач (стан у пам'яті: `useReducer` + Context), пошук, фільтри й сортування журналу в URL.
 
 ## Стек
 
@@ -39,16 +39,16 @@ npm run dev
 | `npm run preview` | Локальний перегляд зібраної версії |
 | `npm run lint` | Статичний аналіз коду (Oxlint) |
 
-## Маршрути (Л 2.2)
+## Маршрути
 
 | Адреса | Сторінка |
 |--------|----------|
 | `/` | Головна: огляд, швидка статистика, переходи до розділів |
 | `/structures` | Каталог споруд; фільтри в URL: `?category=Ресурси&availability=ready` |
 | `/structures/:structureId` | Деталі споруди, кнопка «Створити задачу для цієї споруди» |
-| `/tasks` | Журнал задач (вкладений розділ з `Outlet`): список запланованих задач |
-| `/tasks/new` | Створення задачі (жива чернетка); `?structureId=…` підставляє споруду |
-| `/tasks/:taskId/edit` | Редагування задачі (чернетка з даними задачі) |
+| `/tasks` | Журнал задач (вкладений розділ з `Outlet`): список, пошук, фільтри, сортування, видалення; параметри `?q=&structure=&help=&sort=` |
+| `/tasks/new` | Створення задачі (валідація, збереження); `?structureId=…` підставляє споруду |
+| `/tasks/:taskId/edit` | Редагування задачі (форма з даними задачі, збереження) |
 | `*` | Сторінка 404 з посиланням на головну |
 
 Приклади для перевірки: `/structures?availability=ready`, `/structures/str-3`, `/tasks/task-1/edit`, `/tasks/new?structureId=str-2`, `/невідома-адреса`.
@@ -64,7 +64,14 @@ npm run dev
   - `useParams` на сторінках деталей і редагування, `useNavigate` для кнопки «Скасувати», `Link` для решти переходів;
   - сторінка 404 і повідомлення «не знайдено» для неіснуючих `structureId` / `taskId`.
 
-> Збереження задач, валідація, пошук і сортування списку задач реалізуються в Л 3.1. До цього часу журнал показує демонстраційні дані з `src/data/tasks.js`, а форма — лише живу чернетку.
+- Л 3.1:
+  - чиста функція валідації `src/utils/validateTask.js` (повідомлення українською, залежність «тривалість > 4 год → потрібен напарник»);
+  - колекція задач у `TasksProvider` (`useReducer`): `createTask` (`crypto.randomUUID()`), `updateTask`, `deleteTask` (з `window.confirm`);
+  - спільна форма `TaskForm` для створення й редагування (`noValidate`, `touched`, `aria-invalid`, `aria-describedby`);
+  - сповіщення `role="status"` про створення, оновлення й видалення;
+  - пошук за описом, фільтри за спорудою й напарником, сортування за датою додавання та тривалістю — у URL (`useSearchParams`).
+
+> Задачі зберігаються лише в пам'яті: після перезавантаження сторінки повертаються початкові дані з `src/data/tasks.js`. Збереження в `localStorage` і сервісний шар — Л 3.2.
 
 > Примітка: у вбудованих панелях перегляду (preview в редакторі) заголовок вкладки може не відображатися. Перевіряйте `document.title` у консолі браузера на `http://localhost:5173/`.
 
@@ -79,10 +86,11 @@ npm run dev
 │   │   ├── ui/                    # PageHeading, Section, EmptyState, AppButton, LinkButton, FormField, StatusBadge
 │   │   ├── layout/                # AppLayout, SiteHeader, MainNav
 │   │   ├── structures/            # StructureList, StructureCard, StructureFilters
-│   │   └── tasks/                 # TaskList, TaskCard, TaskDraftEditor, TaskDraftForm, TaskDraftSummary
-│   ├── context/                   # SelectedStructureContext (провайдер вибору)
-│   ├── hooks/                     # useStructureFilters, useSelectedStructure, useDocumentTitle
-│   ├── data/                      # structures.js, tasks.js, appInfo.js
+│   │   └── tasks/                 # TaskList, TaskCard, TaskFilters, TaskForm, TaskDraftSummary
+│   ├── context/                   # SelectedStructureContext, TasksContext (+ tasksReducer)
+│   ├── hooks/                     # useStructureFilters, useTaskFilters, useSelectedStructure, useTasks, useDocumentTitle
+│   ├── utils/                     # validateTask.js, taskFilters.js
+│   ├── data/                      # structures.js, tasks.js (початкові задачі), appInfo.js
 │   ├── pages/                     # HomePage, StructuresPage, StructureDetailsPage,
 │   │                              # TasksLayout, TasksListPage, TaskCreatePage, TaskEditPage, NotFoundPage
 │   ├── App.jsx

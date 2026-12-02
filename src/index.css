@@ -507,3 +507,48 @@ body {
   justify-content: space-between;
   gap: 0.5rem;
 }
+
+/* ---------- Л 3.1: валідація, сповіщення, дії над задачею ---------- */
+
+.form-field__error {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #ff9d8a;
+}
+
+.form-control[aria-invalid='true'],
+input[type='checkbox'][aria-invalid='true'] {
+  border-color: #ff9d8a;
+  outline: 2px solid #ff9d8a;
+  outline-offset: 1px;
+}
+
+.notice-region {
+  min-height: 0;
+}
+
+.notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin: 0 0 1rem;
+  padding: 0.6rem 1rem;
+  font-weight: 600;
+  background: var(--color-surface);
+  border: 2px solid var(--color-accent);
+  border-radius: 6px;
+}
+
+.task-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.filters + .task-list,
+.filters + .empty-state {
+  margin-top: 1rem;
+}

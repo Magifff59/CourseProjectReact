@@ -3,11 +3,12 @@ import PageHeading from '../components/ui/PageHeading.jsx';
 import Section from '../components/ui/Section.jsx';
 import { APP_TITLE } from '../data/appInfo.js';
 import { structures } from '../data/structures.js';
-import { tasks } from '../data/tasks.js';
 import useDocumentTitle from '../hooks/useDocumentTitle.js';
+import useTasks from '../hooks/useTasks.js';
 
 // Маршрут «/» — огляд проєкту: статистика й переходи до розділів.
 function HomePage() {
+  const { tasks } = useTasks();
   useDocumentTitle(APP_TITLE);
 
   // Похідна статистика — обчислюється під час рендеру.

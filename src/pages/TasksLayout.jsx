@@ -1,9 +1,13 @@
 import { NavLink, Outlet } from 'react-router';
+import AppButton from '../components/ui/AppButton.jsx';
 import PageHeading from '../components/ui/PageHeading.jsx';
+import useTasks from '../hooks/useTasks.js';
 
-// Батьківський маршрут розділу /tasks: спільний заголовок і підменю,
+// Батьківський маршрут розділу /tasks: спільний заголовок, підменю й область сповіщень,
 // а вміст дочірнього маршруту підставляється в <Outlet />.
 function TasksLayout() {
+  const { notice, dismissNotice } = useTasks();
+
   return (
     <>
       <PageHeading
@@ -25,6 +29,19 @@ function TasksLayout() {
           </li>
         </ul>
       </nav>
+
+      {/* Контейнер role="status" є в DOM завжди: скрінрідер озвучує зміну його вмісту. */}
+      <div className="notice-region" role="status">
+        {notice ? (
+          <p className="notice">
+            <span>{notice.message}</span>
+            <AppButton variant="secondary" onClick={dismissNotice}>
+              Закрити
+            </AppButton>
+          </p>
+        ) : null}
+      </div>
+
       <Outlet />
     </>
   );

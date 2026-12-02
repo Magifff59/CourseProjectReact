@@ -3,7 +3,8 @@ import LinkButton from '../ui/LinkButton.jsx';
 import TaskCard from './TaskCard.jsx';
 
 // Список задач. Стабільний key — id задачі, а не індекс.
-function TaskList({ tasks = [], structures = [] }) {
+// Л 3.1: `onDelete` передається в картки.
+function TaskList({ tasks = [], structures = [], onDelete }) {
   if (tasks.length === 0) {
     return (
       <EmptyState title="У журналі поки немає задач">
@@ -18,7 +19,7 @@ function TaskList({ tasks = [], structures = [] }) {
         const structure = structures.find((item) => item.id === task.structureId);
         return (
           <li key={task.id}>
-            <TaskCard task={task} structureName={structure?.name ?? null} />
+            <TaskCard task={task} structureName={structure?.name ?? null} onDelete={onDelete} />
           </li>
         );
       })}
