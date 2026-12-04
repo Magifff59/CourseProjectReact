@@ -1,18 +1,35 @@
-import { useEffect, useReducer } from 'react';
-import { initialTasks } from '../data/tasks.js';
+import { useEffect, useReducer, useState } from 'react';
+import { tasksService } from '../services/index.js';
 import { TasksContext } from './tasksContextObject.js';
 import { createInitialState, tasksReducer } from './tasksReducer.js';
 
 const NOTICE_TIMEOUT_MS = 6000;
 
-// Провайдер колекції задач у пам'яті (Л 3.1). Дані живуть, поки відкрита сторінка:
-// після перезавантаження повертаються демонстраційні — збереження буде в Л 3.2.
+// Провайдер колекції задач. Дані отримує й змінює лише через tasksService.
 export function TasksProvider({ children }) {
-  const [state, dispatch] = useReducer(tasksReducer, initialTasks, createInitialState);
-  const { tasks, notice } = state;
+  const [state, dispatch] = useReducer(tasksReducer, undefined, createInitialState);
+  const [attempt, setAttempt] = useState(0);
+  const { tasks, isLoading, error, notice } = state;
 
-  // Сповіщення зникає саме. Кожна дія створює новий об'єкт notice, тому таймер
-  // перезапускається; cleanup скасовує попередній таймер.
+  useEffect(() => {
+    const controller = new AbortController();
+    let isCancelled = false;
+
+    tasksService.getTasks({ signal: controller.signal }).then(
+      (loaded) => {
+        if (!isCancelled) dispatch({ type: 'load_succeeded', tasks: loaded });
+      },
+      (loadError) => {
+        if (!isCancelled) dispatch({ type: 'load_failed', error: loadError });
+      },
+    );
+
+    return () => {
+      isCancelled = true;
+      controller.abort();
+    };
+  }, [attempt]);
+
   useEffect(() => {
     if (!notice) {
       return undefined;
@@ -21,21 +38,42 @@ export function TasksProvider({ children }) {
     return () => clearTimeout(timerId);
   }, [notice]);
 
-  const createTask = (values) => {
-    const task = {
-      ...values,
-      id: crypto.randomUUID(),
-      createdAt: new Date().toISOString(),
-    };
+  const retry = () => {
+    dispatch({ type: 'load_started' });
+    setAttempt((previous) => previous + 1);
+  };
+
+  // Стан змінюється лише після успішної відповіді; помилка передається тому, хто викликав.
+  const createTask = async (values) => {
+    const task = await tasksService.createTask(values);
     dispatch({ type: 'task_created', task });
     return task;
   };
 
-  const updateTask = (id, changes) => dispatch({ type: 'task_updated', id, changes });
-  const deleteTask = (id) => dispatch({ type: 'task_deleted', id });
+  const updateTask = async (id, changes) => {
+    const task = await tasksService.updateTask(id, changes);
+    dispatch({ type: 'task_updated', task });
+    return task;
+  };
+
+  const deleteTask = async (id) => {
+    await tasksService.deleteTask(id);
+    dispatch({ type: 'task_deleted', id });
+  };
+
   const dismissNotice = () => dispatch({ type: 'notice_dismissed' });
 
-  const value = { tasks, notice, createTask, updateTask, deleteTask, dismissNotice };
+  const value = {
+    tasks,
+    isLoading,
+    error,
+    retry,
+    notice,
+    createTask,
+    updateTask,
+    deleteTask,
+    dismissNotice,
+  };
 
   return <TasksContext value={value}>{children}</TasksContext>;
 }

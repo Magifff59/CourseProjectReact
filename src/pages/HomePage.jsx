@@ -1,24 +1,31 @@
 import { Link } from 'react-router';
+import AsyncStatus from '../components/ui/AsyncStatus.jsx';
 import PageHeading from '../components/ui/PageHeading.jsx';
 import Section from '../components/ui/Section.jsx';
 import { APP_TITLE } from '../data/appInfo.js';
-import { structures } from '../data/structures.js';
 import useDocumentTitle from '../hooks/useDocumentTitle.js';
+import useStructures from '../hooks/useStructures.js';
 import useTasks from '../hooks/useTasks.js';
 
 // Маршрут «/» — огляд проєкту: статистика й переходи до розділів.
 function HomePage() {
-  const { tasks } = useTasks();
+  const catalog = useStructures();
+  const journal = useTasks();
+  const { structures } = catalog;
   useDocumentTitle(APP_TITLE);
 
-  // Похідна статистика — обчислюється під час рендеру.
   const readyCount = structures.filter((structure) => structure.available).length;
   const stats = [
     { label: 'Споруд у каталозі', value: structures.length },
     { label: 'Майданчик готовий', value: readyCount },
     { label: 'Потрібна підготовка', value: structures.length - readyCount },
-    { label: 'Задач у журналі', value: tasks.length },
+    { label: 'Задач у журналі', value: journal.tasks.length },
   ];
+
+  const retry = () => {
+    if (catalog.error) catalog.retry();
+    if (journal.error) journal.retry();
+  };
 
   return (
     <>
@@ -28,14 +35,21 @@ function HomePage() {
       />
 
       <Section id="overview" title="Швидка статистика">
-        <ul className="stats">
-          {stats.map((item) => (
-            <li key={item.label} className="stats__item">
-              <span className="stats__value">{item.value}</span>
-              <span className="stats__label">{item.label}</span>
-            </li>
-          ))}
-        </ul>
+        <AsyncStatus
+          isLoading={catalog.isLoading || journal.isLoading}
+          error={catalog.error ?? journal.error}
+          onRetry={retry}
+          loadingText="Завантаження статистики…"
+        >
+          <ul className="stats">
+            {stats.map((item) => (
+              <li key={item.label} className="stats__item">
+                <span className="stats__value">{item.value}</span>
+                <span className="stats__label">{item.label}</span>
+              </li>
+            ))}
+          </ul>
+        </AsyncStatus>
       </Section>
 
       <Section id="sections" title="Розділи">

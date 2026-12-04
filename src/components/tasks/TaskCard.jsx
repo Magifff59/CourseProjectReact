@@ -2,10 +2,9 @@ import AppButton from '../ui/AppButton.jsx';
 import LinkButton from '../ui/LinkButton.jsx';
 import StatusBadge from '../ui/StatusBadge.jsx';
 
-// Картка задачі в журналі. Назва споруди приходить готовою через props
-// (пошук за structureId виконує список), тому картка залишається чистою.
-// Л 3.1: необов'язковий `onDelete` додає кнопку «Видалити» (підтвердження виконує сторінка).
-function TaskCard({ task, structureName = null, onDelete }) {
+// Картка задачі в журналі. Назва споруди приходить готовою через props.
+// `isDeleting` блокує кнопку видалення, поки триває запит.
+function TaskCard({ task, structureName = null, onDelete, isDeleting = false }) {
   const { id, purpose, durationHours, needsHelp } = task;
   const titleId = `task-${id}-title`;
   const title = structureName ?? 'Споруду не знайдено';
@@ -36,10 +35,11 @@ function TaskCard({ task, structureName = null, onDelete }) {
           {onDelete ? (
             <AppButton
               variant="secondary"
+              disabled={isDeleting}
               onClick={() => onDelete(task)}
-              aria-label={`Видалити задачу: ${title}`}
+              aria-label={`${isDeleting ? 'Видалення задачі' : 'Видалити задачу'}: ${title}`}
             >
-              Видалити
+              {isDeleting ? 'Видалення...' : 'Видалити'}
             </AppButton>
           ) : null}
         </div>

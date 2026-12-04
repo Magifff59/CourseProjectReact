@@ -3,10 +3,8 @@ import AppButton from '../ui/AppButton.jsx';
 import FormField from '../ui/FormField.jsx';
 import { SORT_LABELS, SORT_VALUES } from '../../utils/taskFilters.js';
 
-// Панель пошуку, фільтрів і сортування журналу. Значення фільтрів і обробники приходять
-// з useTaskFilters (джерело істини — URL). Текст пошуку має власний локальний стан лише для
-// того, щоб поле миттєво реагувало на введення: оновлення адреси може відбуватися із
-// запізненням, і керування полем напряму з URL призводило б до втрати символів.
+// Панель пошуку, фільтрів і сортування журналу (джерело істини — URL).
+// Текст пошуку має локальний стан, щоб поле миттєво реагувало на введення.
 function TaskFilters({
   query = '',
   structureId,
@@ -20,6 +18,15 @@ function TaskFilters({
   onReset,
 }) {
   const [searchText, setSearchText] = useState(query);
+  const [previousQuery, setPreviousQuery] = useState(query);
+
+  // Адресу могли змінити ззовні (меню, кнопка «Назад») — поле синхронізується під час рендеру.
+  if (query !== previousQuery) {
+    setPreviousQuery(query);
+    if (query === '' || searchText === '') {
+      setSearchText(query);
+    }
+  }
 
   const handleSearchChange = (event) => {
     setSearchText(event.target.value);

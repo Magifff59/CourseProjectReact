@@ -1,25 +1,13 @@
 # Довідник ферм і споруд та журнал задач на будівництво (Minecraft)
 
-Навчальний застосунок на React + Vite: довідник ферм і споруд зі статусом готовності майданчика та журнал задач на будівництво.
+Навчальний застосунок на React + Vite: довідник ферм і споруд та журнал задач на будівництво.
 
-**Поточний етап:** Лабораторна робота 3.1 — форми, валідація та локальний CRUD задач (стан у пам'яті: `useReducer` + Context), пошук, фільтри й сортування журналу в URL.
+**Поточний етап:** Лабораторна робота 3.2 — асинхронні операції та сервісний шар.
 
 ## Стек
 
-- React 19 (функціональні компоненти, JavaScript/JSX)
-- React Router (`react-router`)
-- Vite
-- Стандартний CSS
-- Oxlint
-- Git
-
+React 19 (JavaScript/JSX), React Router (`react-router`), Vite, стандартний CSS, Oxlint, Git.
 Docker не використовується: проєкт запускається локально через Node.js та npm.
-
-## Вимоги
-
-- Node.js (рекомендовано поточну LTS-версію)
-- npm (постачається разом із Node.js)
-- Git
 
 ## Локальний запуск
 
@@ -28,74 +16,72 @@ npm install
 npm run dev
 ```
 
-Після запуску застосунок доступний за адресою, яку виведе термінал (зазвичай `http://localhost:5173/`).
-
-## Скрипти
+Застосунок доступний за адресою з термінала (зазвичай `http://localhost:5173/`).
 
 | Команда | Призначення |
 |---------|-------------|
-| `npm run dev` | Режим розробки з гарячим оновленням |
-| `npm run build` | Виробнича збірка в каталог `dist/` |
-| `npm run preview` | Локальний перегляд зібраної версії |
-| `npm run lint` | Статичний аналіз коду (Oxlint) |
+| `npm run dev` | Режим розробки |
+| `npm run build` | Виробнича збірка в `dist/` |
+| `npm run preview` | Перегляд зібраної версії |
+| `npm run lint` | Статичний аналіз (Oxlint) |
+
+## Джерело даних
+
+Файл `.env` (зразок — `.env.example`):
+
+| Змінна | Значення |
+|--------|----------|
+| `VITE_DATA_SOURCE` | `mock` (за замовчуванням) або `http` |
+| `VITE_API_URL` | Адреса REST API для режиму `http` |
+
+Після зміни `.env` потрібно перезапустити `npm run dev`. Власного backend у проєкті немає:
+режим `http` потребує зовнішнього API з маршрутами `GET /structures`, `GET /structures/:id`,
+`GET|POST /tasks`, `GET|PATCH|DELETE /tasks/:id` і дозволеним CORS.
+
+## Перевірка помилок (режим mock)
+
+- Помилка збереження: додати `#fail` в опис задачі.
+- Помилка всіх запитів: у консолі браузера `localStorage.setItem('minecraft-guide:simulate-error', '1')`, оновити сторінку.
+  Вимкнення: `localStorage.removeItem('minecraft-guide:simulate-error')`, потім «Спробувати ще раз».
+- Повернення демонстраційних даних: `localStorage.removeItem('minecraft-guide:tasks')`, оновити сторінку.
+- Пошкоджені дані замінюються демонстраційними, копія лишається в `minecraft-guide:tasks-broken`.
 
 ## Маршрути
 
 | Адреса | Сторінка |
 |--------|----------|
-| `/` | Головна: огляд, швидка статистика, переходи до розділів |
-| `/structures` | Каталог споруд; фільтри в URL: `?category=Ресурси&availability=ready` |
-| `/structures/:structureId` | Деталі споруди, кнопка «Створити задачу для цієї споруди» |
-| `/tasks` | Журнал задач (вкладений розділ з `Outlet`): список, пошук, фільтри, сортування, видалення; параметри `?q=&structure=&help=&sort=` |
-| `/tasks/new` | Створення задачі (валідація, збереження); `?structureId=…` підставляє споруду |
-| `/tasks/:taskId/edit` | Редагування задачі (форма з даними задачі, збереження) |
-| `*` | Сторінка 404 з посиланням на головну |
-
-Приклади для перевірки: `/structures?availability=ready`, `/structures/str-3`, `/tasks/task-1/edit`, `/tasks/new?structureId=str-2`, `/невідома-адреса`.
+| `/` | Огляд і статистика |
+| `/structures` | Каталог; `?category=…&availability=…` |
+| `/structures/:structureId` | Деталі споруди |
+| `/tasks` | Журнал задач; `?q=&structure=&help=&sort=` |
+| `/tasks/new` | Створення задачі; `?structureId=…` |
+| `/tasks/:taskId/edit` | Редагування задачі |
+| `*` | Сторінка 404 |
 
 ## Можливості
 
-- Л 2.1: розгортання опису в картці (`aria-expanded`), вибір споруди через `Context API` (`aria-pressed`), керована чернетка задачі та підсумок, `document.title` через `useEffect` з очищенням.
-- Л 2.2:
-  - `BrowserRouter` у `main.jsx`, дерево маршрутів в `App.jsx`;
-  - основне меню на `NavLink` (активний пункт має `aria-current="page"`);
-  - вкладений розділ `/tasks` із підменю та `Outlet`;
-  - фільтри каталогу зберігаються в URL (`useSearchParams`) без дублювання в `useState`;
-  - `useParams` на сторінках деталей і редагування, `useNavigate` для кнопки «Скасувати», `Link` для решти переходів;
-  - сторінка 404 і повідомлення «не знайдено» для неіснуючих `structureId` / `taskId`.
-
-- Л 3.1:
-  - чиста функція валідації `src/utils/validateTask.js` (повідомлення українською, залежність «тривалість > 4 год → потрібен напарник»);
-  - колекція задач у `TasksProvider` (`useReducer`): `createTask` (`crypto.randomUUID()`), `updateTask`, `deleteTask` (з `window.confirm`);
-  - спільна форма `TaskForm` для створення й редагування (`noValidate`, `touched`, `aria-invalid`, `aria-describedby`);
-  - сповіщення `role="status"` про створення, оновлення й видалення;
-  - пошук за описом, фільтри за спорудою й напарником, сортування за датою додавання та тривалістю — у URL (`useSearchParams`).
-
-> Задачі зберігаються лише в пам'яті: після перезавантаження сторінки повертаються початкові дані з `src/data/tasks.js`. Збереження в `localStorage` і сервісний шар — Л 3.2.
-
-> Примітка: у вбудованих панелях перегляду (preview в редакторі) заголовок вкладки може не відображатися. Перевіряйте `document.title` у консолі браузера на `http://localhost:5173/`.
+- Вибір споруди через Context API, жива чернетка задачі, `document.title`.
+- Клієнтська маршрутизація, фільтри в URL.
+- Валідація форми, створення, редагування та видалення задач із підтвердженням.
+- Сервісний шар: mock (`localStorage`, затримка 500 мс) та HTTP-адаптер.
+- Стани завантаження, помилки й повтору; блокування повторної відправки; захист від застарілих відповідей.
 
 ## Структура проєкту
 
 ```text
-├── docs/
-│   ├── project-plan.md            # план проєкту, карта маршрутів
-│   └── component-architecture.md  # компоненти, props, стан, потік даних
+├── docs/                 # project-plan.md, component-architecture.md
 ├── src/
-│   ├── components/
-│   │   ├── ui/                    # PageHeading, Section, EmptyState, AppButton, LinkButton, FormField, StatusBadge
-│   │   ├── layout/                # AppLayout, SiteHeader, MainNav
-│   │   ├── structures/            # StructureList, StructureCard, StructureFilters
-│   │   └── tasks/                 # TaskList, TaskCard, TaskFilters, TaskForm, TaskDraftSummary
-│   ├── context/                   # SelectedStructureContext, TasksContext (+ tasksReducer)
-│   ├── hooks/                     # useStructureFilters, useTaskFilters, useSelectedStructure, useTasks, useDocumentTitle
-│   ├── utils/                     # validateTask.js, taskFilters.js
-│   ├── data/                      # structures.js, tasks.js (початкові задачі), appInfo.js
-│   ├── pages/                     # HomePage, StructuresPage, StructureDetailsPage,
-│   │                              # TasksLayout, TasksListPage, TaskCreatePage, TaskEditPage, NotFoundPage
+│   ├── components/       # ui/, layout/, structures/, tasks/
+│   ├── context/          # SelectedStructure, Structures, Tasks (+ reducer, об'єкти контекстів)
+│   ├── hooks/
+│   ├── services/         # index, mockTasksService, httpTasksService, serviceError
+│   ├── utils/            # validateTask, taskFilters
+│   ├── data/             # structures, tasks (початкові), appInfo
+│   ├── pages/
 │   ├── App.jsx
 │   ├── main.jsx
 │   └── index.css
+├── .env, .env.example
 ├── index.html
 ├── vite.config.js
 └── package.json

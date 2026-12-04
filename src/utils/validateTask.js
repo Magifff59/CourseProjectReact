@@ -1,5 +1,3 @@
-import { structures as defaultStructures } from '../data/structures.js';
-
 // Межі з предметної області (єдине місце, де вони записані).
 export const PURPOSE_MIN = 10;
 export const PURPOSE_MAX = 500;
@@ -10,8 +8,8 @@ export const HELP_REQUIRED_OVER = 4;
 // Чиста функція валідації: не читає DOM і стан, не змінює аргументи.
 // Приймає значення форми, повертає об'єкт помилок { поле: 'текст українською' }.
 // Порожній об'єкт означає, що дані коректні.
-// Список споруд передається другим аргументом (за замовчуванням — каталог), щоб функцію було легко тестувати.
-export function validateTask(values, structures = defaultStructures) {
+// Список споруд передається другим аргументом (його надає сервісний шар).
+export function validateTask(values, structures = []) {
   const errors = {};
 
   // 1. Споруда: обов'язково обрана й існує в каталозі.
@@ -48,7 +46,7 @@ export function validateTask(values, structures = defaultStructures) {
   return errors;
 }
 
-export function isTaskValid(values, structures = defaultStructures) {
+export function isTaskValid(values, structures = []) {
   return Object.keys(validateTask(values, structures)).length === 0;
 }
 
