@@ -75,9 +75,9 @@ UI → контексти та хуки → `tasksService` → mock (`localStora
 | Л 2.2 | Маршрутизація, фільтри в URL | виконано |
 | Л 3.1 | Валідація та CRUD | виконано |
 | Л 3.2 | Сервісний шар, `loading` / `error` / `retry`, race conditions | виконано |
-| Л 4.1 | Тести, оптимізація, перевірка збірки | заплановано |
+| Л 4.1 | Тести (Vitest + RTL), `useMemo`, перевірка збірки | виконано |
 
 ## 8. Локальне середовище
 
-Node.js та npm (`npm install`, `npm run dev`, `npm run build`, `npm run preview`). Docker не використовується.
+Node.js та npm (`npm install`, `npm run dev`, `npm run build`, `npm run preview`, `npm test`). Docker не використовується.
 Кожен етап фіксується комітом у Git.
