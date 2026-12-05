@@ -7,6 +7,34 @@ import useDocumentTitle from '../hooks/useDocumentTitle.js';
 import useStructures from '../hooks/useStructures.js';
 import useTasks from '../hooks/useTasks.js';
 
+const QUICK_LINKS = [
+  {
+    to: '/structures',
+    title: 'Каталог ферм і споруд',
+    text: 'Усі споруди з описом і статусом майданчика.',
+  },
+  {
+    to: '/structures?availability=ready',
+    title: 'Готові майданчики',
+    text: 'Лише споруди, які можна будувати вже зараз.',
+  },
+  {
+    to: '/structures?category=Ресурси',
+    title: 'Категорія «Ресурси»',
+    text: 'Споруди для видобутку та накопичення ресурсів.',
+  },
+  {
+    to: '/tasks',
+    title: 'Журнал задач',
+    text: 'Заплановані будівельні роботи.',
+  },
+  {
+    to: '/tasks/new',
+    title: 'Нова задача',
+    text: 'Запланувати будівництво споруди.',
+  },
+];
+
 // Маршрут «/» — огляд проєкту: статистика й переходи до розділів.
 function HomePage() {
   const catalog = useStructures();
@@ -54,21 +82,17 @@ function HomePage() {
 
       <Section id="sections" title="Розділи">
         <ul className="quick-links">
-          <li>
-            <Link to="/structures">Каталог ферм і споруд</Link>
-          </li>
-          <li>
-            <Link to="/structures?availability=ready">Лише споруди з готовим майданчиком</Link>
-          </li>
-          <li>
-            <Link to="/structures?category=Ресурси">Споруди категорії «Ресурси»</Link>
-          </li>
-          <li>
-            <Link to="/tasks">Журнал задач на будівництво</Link>
-          </li>
-          <li>
-            <Link to="/tasks/new">Створити нову задачу</Link>
-          </li>
+          {QUICK_LINKS.map((item) => (
+            <li key={item.to}>
+              <Link to={item.to} className="quick-links__card">
+                <span className="quick-links__title">
+                  {item.title}
+                  <span className="quick-links__arrow" aria-hidden="true">→</span>
+                </span>
+                <span className="quick-links__text">{item.text}</span>
+              </Link>
+            </li>
+          ))}
         </ul>
       </Section>
     </>
